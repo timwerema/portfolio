@@ -52,7 +52,7 @@ export type Portfolio = {
     about: string[];
     summary: string;
     resume_url: string | null;
-    links: { email?: string | null; github?: string | null; linkedin?: string | null; phone?: string | null };
+    links: { email?: string | null; github?: string | null; linkedin?: string | null; website?: string | null; phone?: string | null };
     education: Education[];
     services: Service[];
     packages: { name: string; label?: string; price: string; summary: string; includes?: string[]; best_for?: string; featured: boolean }[];

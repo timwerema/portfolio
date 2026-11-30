@@ -75,6 +75,8 @@ return [
         'email' => 'timasiwerema@gmail.com',
         'github' => 'https://github.com/timwerema',
         'linkedin' => 'https://www.linkedin.com/in/timasi-werema/',
+        // Shown in the resume's contact line. The resume links it to /hire, the page written for recruiters.
+        'website' => 'https://timasi.sterango.com',
         // Set a phone number to show it on the resume (it is public once deployed).
         'phone' => null,
     ],

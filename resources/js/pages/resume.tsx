@@ -46,6 +46,7 @@ export default function ResumePage({ portfolio, pdfAvailable }: { portfolio: Por
         { label: location },
         ...(links.phone ? [{ label: links.phone, href: `tel:${links.phone.replace(/[^\d+]/g, '')}` }] : []),
         ...(links.email ? [{ label: links.email, href: `mailto:${links.email}` }] : []),
+        ...(links.website ? [{ label: displayUrl(links.website), href: `${links.website.replace(/\/$/, '')}/hire` }] : []),
         ...(links.linkedin ? [{ label: displayUrl(links.linkedin), href: links.linkedin }] : []),
         ...(links.github ? [{ label: displayUrl(links.github), href: links.github }] : []),
     ];
