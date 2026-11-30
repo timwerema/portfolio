@@ -516,6 +516,7 @@ return [
             'bullets' => [
                 'Built a full-stack validation portal for virtualized 5G RAN components (vCU/vDU) across EKS-A, OpenShift, and Wind River, reducing manual validation time by 65%.',
                 'Engineered a Node.js/Express backend that runs shell-based checks over SSH, parses infrastructure diagnostics, and returns structured JSON to a JavaScript interface with real-time status indicators and expandable diagnostics.',
+                'Worked with 5G RAN engineers to validate containerized network function deployments across 3 Kubernetes platforms.',
             ],
         ],
         [
