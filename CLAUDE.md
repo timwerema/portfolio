@@ -53,6 +53,18 @@ Context for Claude sessions working on this repository. Read this first.
 - Push to `main` only when Timasi asks or has already
   asked for that kind of change.
 
+## Teach as you go
+
+Timasi wants to understand the tools and ideas behind his own projects, not only receive the result.
+
+- At the end of any reply where real work was done, add a short **"What I used"** note: 2 to 4 lines, each
+  naming one tool, technology or idea used in that turn and saying in one plain sentence what it is and why it
+  was the right choice here. Pick what he is least likely to know. Skip it for quick answers and status checks,
+  and never pad it.
+- When something is used that is not yet in `docs/LEARNING.md`, add a row there in the same change (what it is,
+  why it was used here, one line worth saying in an interview). Keep entries true to what was actually built.
+- No jargon without a plain-language gloss the first time it appears in a reply.
+
 ## Stack
 
 Laravel 12 · Inertia v2 · React 19 + TypeScript · Tailwind v4 · shadcn/ui (admin) ·
@@ -82,6 +94,7 @@ SQLite locally and in tests, **MariaDB on the live box** (since 22 Nov 2026; `ba
 | **Master prompt** (Timasi's standard brief for custom sites; demos are held to the same design and "no dead buttons" standard) | `client-sites/MASTER-PROMPT.md` |
 | Conversion tracking hooks (`cta_click`, `inquiry_sent`). **Nothing is sent until an analytics script is added to the site**; mark buttons with `cta="name"` on `PillLink` or `data-cta` | `resources/js/lib/track.ts` |
 | Rundown demo (live ESPN data + prediction model) | `app/Support/Rundown/*`, `RundownController`, `resources/js/pages/demos/rundown.tsx`, `tests/Feature/RundownTest.php`, `tests/Unit/RundownPredictionModelTest.php` |
+| Learning log (plain-language notes on every tool and idea used; chats add to it) | `docs/LEARNING.md` |
 | Tests | `tests/Feature/*` (PHPUnit) |
 
 ## Commands
