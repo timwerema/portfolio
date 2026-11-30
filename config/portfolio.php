@@ -18,7 +18,7 @@ return [
     'role' => 'Software Engineer',
     'location' => 'Dallas, TX',
     'availability' => 'Open to full-time, internships & freelance',
-    'tagline' => 'I build full-stack tools that automate the tedious parts of work - from 5G infrastructure validation at Nokia to tested, secured web apps running in production.',
+    'tagline' => 'I build full-stack tools that automate the tedious parts of work - from 5G infrastructure validation at Nokia to security tooling and tested, secured web apps.',
 
     // Home page (for business owners). The engineering/recruiter story lives on /hire.
     'client' => [
@@ -310,7 +310,7 @@ return [
     'skills' => [
         'Languages' => ['Java', 'Python', 'C/C++', 'JavaScript', 'TypeScript', 'PHP', 'SQL', 'HTML/CSS'],
         'Frameworks' => ['Laravel', 'React', 'Inertia', 'Node.js', 'Express', 'Astro', 'Tailwind CSS', 'PHPUnit'],
-        'Tools & Cloud' => ['Git', 'GitHub Actions', 'Docker', 'Linux', 'MariaDB/MySQL', 'SQLite', 'REST APIs', 'AWS (Bedrock, S3)', 'Kubernetes', 'OpenShift'],
+        'Tools & Cloud' => ['Git', 'GitHub Actions', 'Docker', 'Linux', 'PostgreSQL', 'MariaDB/MySQL', 'Redis', 'AWS (Bedrock, S3)', 'Kubernetes', 'OpenShift'],
     ],
 
     // `bullets` appear on the resume; `description` appears on the portfolio card.
@@ -331,6 +331,23 @@ return [
             'bullets' => [],
         ],
         [
+            'title' => 'CodeSentinel AI',
+            'subtitle' => 'Code review web app · Laravel 12, React, TypeScript, PostgreSQL',
+            'period' => '2026',
+            'description' => 'A code review tool: paste or upload source code and a queued job scans it with Semgrep and Gitleaks in restricted processes, merges duplicate findings and shows them with severity, location, explanation and fix. Uploaded code is treated as untrusted text and never executed. Claude suggestions are built in behind a provider layer and labelled as unverified; the live AI call has not been run yet, so the app ships with a clearly marked demo mode.',
+            'tags' => ['Laravel', 'React', 'TypeScript', 'PostgreSQL', 'Redis', 'Semgrep', 'Gitleaks', 'AI'],
+            'url' => null,
+            'repo' => 'https://github.com/timwerema/codesentinel-ai',
+            'image' => null,
+            'spec' => ['Type' => 'Security tooling', 'Built for' => 'Code reviewers', 'Status' => 'Built, not deployed'],
+            // Bullets come from that repo's PORTFOLIO.md; do not go beyond its "Do not claim (yet)" list.
+            'bullets' => [
+                'Built a code review web app whose queued jobs scan uploaded source with Semgrep and Gitleaks and de-duplicate findings.',
+                'Ran the scanners on untrusted input in restricted subprocesses (clean environment with no secrets, timeouts, CPU and process limits, unprivileged user) and wrote 26 offline Semgrep rules across five languages.',
+                'Designed an AI provider interface with a Claude implementation that validates every model reply against a schema before storing it as an unverified suggestion; covered the app with 90 backend and 13 front-end tests.',
+            ],
+        ],
+        [
             'title' => 'Portfolio & Business Back Office',
             'subtitle' => 'Laravel 12, Inertia, React 19, TypeScript',
             'period' => '2026',
@@ -341,8 +358,8 @@ return [
             'image' => null,
             'spec' => ['Type' => 'Full-stack web app', 'Built for' => 'My own business', 'Status' => 'Live'],
             'bullets' => [
-                'Built and deployed a full-stack app with a private dashboard for clients, projects, invoices, expenses, a lead tracker and tokenized client approval pages; runs in Docker on Linux with MariaDB.',
-                'Secured it with authenticator-app two-step login (TOTP) with one-time recovery codes, a nonce-based Content-Security-Policy, and uploaded client HTML served sandboxed.',
+                'Built and deployed a full-stack app with a private dashboard for invoices, expenses, leads and client approval pages.',
+                'Secured it with TOTP two-step login with recovery codes, a nonce-based Content-Security-Policy and sandboxed client uploads.',
                 'Covered it with 155 automated tests run in GitHub Actions on PHP 8.2 and 8.4, alongside dependency audits and a secret scan; added nightly database backups and a health check every 5 minutes that emails on change.',
             ],
         ],
@@ -357,9 +374,8 @@ return [
             'image' => null,
             'spec' => ['Type' => 'Live-data web app', 'Built for' => 'Personal project', 'Status' => 'Built 2026'],
             'bullets' => [
-                'Built a live game-analysis app for NFL, NBA, college football and men\'s college basketball that fetches and caches ESPN\'s public feeds on the server and shows "data unavailable" when a feed fails.',
-                'Wrote a rule-based prediction model (injuries, rest days, home record) whose weights are named constants, so the page\'s "how this works" text is generated from the same values the model uses.',
-                'Stored each prediction before kickoff and graded it hourly after the final score with a scheduled job, so the track record cannot include picks made after the fact.',
+                'Built a live game-analysis app for NFL, NBA and college football and basketball that caches ESPN\'s public feeds on the server.',
+                'Wrote a rule-based prediction model, stored each prediction before kickoff and graded it hourly after the final score, so the track record cannot include picks made after the fact.',
             ],
         ],
         [
@@ -374,8 +390,7 @@ return [
             // Spec rows on the home page (label => value).
             'spec' => ['Type' => 'AI assistant (RAG)', 'Built for' => 'Capstone team', 'Status' => 'In development'],
             'bullets' => [
-                'Contributed to a retrieval-augmented generation (RAG) assistant that surfaces approved SOP guidance using Amazon Bedrock Knowledge Bases and S3-backed vector storage.',
-                'Built and evaluated keyword-query tests and "insufficient evidence" responses so the assistant declines rather than guesses.',
+                'Contributed to a RAG assistant on Amazon Bedrock Knowledge Bases with S3 vector storage; built tests and "insufficient evidence" responses so it declines rather than guesses.',
             ],
         ],
         [
@@ -393,23 +408,6 @@ return [
             'spec' => ['Type' => 'Client website', 'Built for' => 'Soccer club in Frisco', 'Status' => 'Built 2026'],
             'bullets' => [
                 'Built a club website for events, training sessions and member information with Supabase authentication, moving protected data access into Netlify Functions.',
-            ],
-        ],
-        [
-            'title' => 'AI Code Review & Automation Toolkit',
-            'subtitle' => 'Development project',
-            'period' => null,
-            'description' => 'AI-assisted workflows that review code and generate tests, flagging security, logic, and style issues before they reach a human reviewer.',
-            'tags' => ['AI', 'Automation', 'Testing'],
-            'url' => null,
-            'repo' => null,
-            'image' => null,
-            // Spec rows on the home page (label => value).
-            'on_resume' => false, // too vague for the resume; to be replaced by CodeSentinel AI once its facts are checked
-            'spec' => ['Type' => 'Developer tooling', 'Built for' => 'Code reviewers', 'Status' => 'Ongoing'],
-            'bullets' => [
-                'Created AI-assisted code review and test-generation workflows that surface security, logic, and style issues.',
-                'Documented reusable quality checks and review patterns for developers.',
             ],
         ],
     ],
@@ -501,7 +499,6 @@ return [
 
     'experience' => [
         [
-            // TODO (Timasi): confirm the exact title before this goes to main.
             'role' => 'Web & Software Developer',
             'company' => 'Sterango',
             'period' => 'Mar 2026 - Present',
@@ -509,7 +506,6 @@ return [
             'bullets' => [
                 'Build websites and business web applications for small businesses using Laravel, React, TypeScript and Astro.',
                 'Developing a booking website for a family-run hotel in Kenya with room booking and M-Pesa mobile-money deposits; the payment flow is tested against simulated M-Pesa responses ahead of launch.',
-                'Built a reusable Astro starter driven by one content file, with three style presets and optional booking and pricing sections.',
             ],
         ],
         [
@@ -520,7 +516,6 @@ return [
             'bullets' => [
                 'Built a full-stack validation portal for virtualized 5G RAN components (vCU/vDU) across EKS-A, OpenShift, and Wind River, reducing manual validation time by 65%.',
                 'Engineered a Node.js/Express backend that runs shell-based checks over SSH, parses infrastructure diagnostics, and returns structured JSON to a JavaScript interface with real-time status indicators and expandable diagnostics.',
-                'Worked with 5G RAN engineers to validate containerized network function deployments across 3 Kubernetes platforms.',
             ],
         ],
         [
