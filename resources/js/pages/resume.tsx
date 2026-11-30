@@ -6,9 +6,9 @@ import { type ReactNode } from 'react';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
     return (
-        <section className="mt-4">
-            <h2 className="border-b border-neutral-300 pb-1 text-[12px] font-bold text-neutral-800 uppercase">{title}</h2>
-            <div className="mt-2 space-y-2.5">{children}</div>
+        <section className="mt-3">
+            <h2 className="border-b border-black pb-0.5 text-[14px] font-bold text-black uppercase">{title}</h2>
+            <div className="mt-1.5 space-y-2">{children}</div>
         </section>
     );
 }
@@ -17,14 +17,14 @@ function Entry({ title, meta, right, bullets }: { title: string; meta?: string |
     return (
         <div className="break-inside-avoid">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-                <h3 className="text-[13px] font-semibold text-neutral-900">
+                <h3 className="text-[14px] font-bold text-black">
                     {title}
-                    {meta && <span className="font-normal text-neutral-600"> · {meta}</span>}
+                    {meta && <span className="font-normal italic">, {meta}</span>}
                 </h3>
-                {right && <span className="text-[12px] text-neutral-500 tabular-nums">{right}</span>}
+                {right && <span className="text-[13.5px] text-black">{right}</span>}
             </div>
             {bullets && bullets.length > 0 && (
-                <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[12px] leading-snug text-neutral-700 marker:text-neutral-400">
+                <ul className="mt-0.5 list-disc pl-5 text-[13.5px] leading-[1.25] text-black">
                     {bullets.map((b) => (
                         <li key={b}>{b}</li>
                     ))}
@@ -34,10 +34,13 @@ function Entry({ title, meta, right, bullets }: { title: string; meta?: string |
     );
 }
 
+// Times New Roman, as on the UT Austin CS resume template; Liberation Serif/Tinos have the same letter widths.
+const SERIF = "'Times New Roman', Times, 'Liberation Serif', Tinos, serif";
+
 const displayUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 
 export default function ResumePage({ portfolio, pdfAvailable }: { portfolio: Portfolio; pdfAvailable: boolean }) {
-    const { name, role, location, links, education, experience, projects, skills } = portfolio;
+    const { name, location, links, education, experience, projects, skills } = portfolio;
 
     const contact: { label: string; href?: string }[] = [
         { label: location },
@@ -79,16 +82,18 @@ export default function ResumePage({ portfolio, pdfAvailable }: { portfolio: Por
 
                 {/* Paper */}
                 <main className="mx-auto max-w-[8.5in] px-0 py-0 sm:px-4 sm:py-8 print:p-0">
-                    <article className="bg-white px-6 py-8 text-neutral-900 shadow-sm sm:rounded-md sm:px-[0.6in] sm:py-[0.55in] print:rounded-none print:p-0 print:shadow-none">
-                        <header>
-                            <h1 className="text-[28px] leading-none font-bold tracking-tight">{name}</h1>
-                            <p className="mt-1.5 text-[14px] font-medium text-neutral-600">{role}</p>
-                            <p className="mt-2 flex flex-wrap gap-x-2 text-[12px] text-neutral-600">
+                    <article
+                        style={{ fontFamily: SERIF }}
+                        className="bg-white px-6 py-8 text-black shadow-sm sm:rounded-md sm:px-[0.6in] sm:py-[0.55in] print:rounded-none print:p-0 print:shadow-none"
+                    >
+                        <header className="text-center">
+                            <h1 className="text-[26px] leading-none font-bold">{name}</h1>
+                            <p className="mt-1.5 flex flex-wrap justify-center gap-x-2 text-[13.5px]">
                                 {contact.map((c, i) => (
                                     <span key={c.label} className="flex gap-x-2">
-                                        {i > 0 && <span className="text-neutral-300">|</span>}
+                                        {i > 0 && <span>|</span>}
                                         {c.href ? (
-                                            <a href={c.href} className="hover:text-neutral-900 hover:underline">
+                                            <a href={c.href} className="hover:underline">
                                                 {c.label}
                                             </a>
                                         ) : (
@@ -103,6 +108,17 @@ export default function ResumePage({ portfolio, pdfAvailable }: { portfolio: Por
                             {education.map((e) => (
                                 <Entry key={e.school} title={e.school} meta={e.degree} right={e.period} />
                             ))}
+                        </Section>
+
+                        <Section title="Skills">
+                            <dl className="text-[13.5px] leading-[1.3]">
+                                {Object.entries(skills).map(([group, items]) => (
+                                    <div key={group} className="flex gap-2">
+                                        <dt className="shrink-0 font-bold">{group}:</dt>
+                                        <dd>{items.join(', ')}</dd>
+                                    </div>
+                                ))}
+                            </dl>
                         </Section>
 
                         <Section title="Experience">
@@ -123,17 +139,6 @@ export default function ResumePage({ portfolio, pdfAvailable }: { portfolio: Por
                                 .map((p) => (
                                     <Entry key={p.title} title={p.title} meta={p.subtitle} right={p.period} bullets={p.bullets} />
                                 ))}
-                        </Section>
-
-                        <Section title="Skills">
-                            <dl className="space-y-1 text-[12px] leading-snug">
-                                {Object.entries(skills).map(([group, items]) => (
-                                    <div key={group} className="flex gap-2">
-                                        <dt className="shrink-0 font-semibold text-neutral-900">{group}:</dt>
-                                        <dd className="text-neutral-700">{items.join(', ')}</dd>
-                                    </div>
-                                ))}
-                            </dl>
                         </Section>
                     </article>
                 </main>
