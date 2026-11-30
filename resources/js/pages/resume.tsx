@@ -6,8 +6,8 @@ import { type ReactNode } from 'react';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
     return (
-        <section className="mt-4 break-inside-avoid-page">
-            <h2 className="border-b border-neutral-300 pb-1 text-[11px] font-semibold tracking-[0.18em] text-neutral-500 uppercase">{title}</h2>
+        <section className="mt-4">
+            <h2 className="border-b border-neutral-300 pb-1 text-[12px] font-bold text-neutral-800 uppercase">{title}</h2>
             <div className="mt-2 space-y-2.5">{children}</div>
         </section>
     );
@@ -37,7 +37,7 @@ function Entry({ title, meta, right, bullets }: { title: string; meta?: string |
 const displayUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 
 export default function ResumePage({ portfolio, pdfAvailable }: { portfolio: Portfolio; pdfAvailable: boolean }) {
-    const { name, role, location, summary, links, education, experience, projects, skills } = portfolio;
+    const { name, role, location, links, education, experience, projects, skills } = portfolio;
 
     const contact: { label: string; href?: string }[] = [
         { label: location },
@@ -99,10 +99,6 @@ export default function ResumePage({ portfolio, pdfAvailable }: { portfolio: Por
                             </p>
                         </header>
 
-                        <Section title="Summary">
-                            <p className="text-[12px] leading-snug text-neutral-700">{summary}</p>
-                        </Section>
-
                         <Section title="Education">
                             {education.map((e) => (
                                 <Entry key={e.school} title={e.school} meta={e.degree} right={e.period} />
@@ -129,7 +125,7 @@ export default function ResumePage({ portfolio, pdfAvailable }: { portfolio: Por
                                 ))}
                         </Section>
 
-                        <Section title="Technical Skills">
+                        <Section title="Skills">
                             <dl className="space-y-1 text-[12px] leading-snug">
                                 {Object.entries(skills).map(([group, items]) => (
                                     <div key={group} className="flex gap-2">

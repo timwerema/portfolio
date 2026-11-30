@@ -18,7 +18,7 @@ return [
     'role' => 'Software Engineer',
     'location' => 'Dallas, TX',
     'availability' => 'Open to full-time, internships & freelance',
-    'tagline' => 'I build full-stack tools that automate the tedious parts of work - from 5G infrastructure validation at Nokia to AI assistants that find answers fast.',
+    'tagline' => 'I build full-stack tools that automate the tedious parts of work - from 5G infrastructure validation at Nokia to tested, secured web apps running in production.',
 
     // Home page (for business owners). The engineering/recruiter story lives on /hire.
     'client' => [
@@ -64,9 +64,9 @@ return [
     ],
 
     // Shown at the top of the resume (/resume).
-    'summary' => 'Computer Science student (B.S., May 2027) with internship experience building full-stack automation '
-        .'at Nokia and four years supporting production payment systems at a major sports and entertainment venue. '
-        .'Works across Node.js, JavaScript, cloud infrastructure (AWS, Kubernetes, OpenShift), and retrieval-augmented AI.',
+    'summary' => 'Computer Science student at UT Dallas (B.S., May 2027) who builds and runs full-stack web applications. '
+        .'Built an infrastructure validation portal as a Nokia intern, and since 2026 has shipped a tested, secured Laravel and React '
+        .'application to production. Works across PHP, TypeScript, JavaScript, SQL and Linux.',
 
     // Link for the "Resume" button in the hero. Null hides it.
     'resume_url' => '/resume',
@@ -301,15 +301,16 @@ return [
     // Shown on the home page scoreboard.
     'stats' => [
         ['value' => '65%', 'label' => 'Validation time cut', 'note' => 'Nokia portal'],
-        ['value' => '40%', 'label' => 'Fewer verification errors', 'note' => 'Node.js backend'],
+        ['value' => '155', 'label' => 'Automated tests', 'note' => 'This site and its back office'],
         ['value' => '3+', 'label' => 'Infra environments', 'note' => 'EKS-A · OpenShift · Wind River'],
         ['value' => '04', 'label' => 'Seasons at the arena', 'note' => 'American Airlines Center'],
     ],
 
+    // Only list what is shown in a project or job on this page: every item here can come up in an interview.
     'skills' => [
-        'Languages' => ['Java', 'Python', 'C/C++', 'JavaScript', 'SQL (MySQL, PostgreSQL)', 'HTML/CSS'],
-        'Frameworks & Tools' => ['Node.js', 'Express', 'React Native', 'REST APIs', 'Git', 'Docker', 'Linux', 'SSH', 'Firebase', 'Supabase'],
-        'Cloud & AI' => ['AWS (Bedrock, S3)', 'Kubernetes', 'OpenShift', 'Containerized network functions', 'RAG', 'Netlify'],
+        'Languages' => ['Java', 'Python', 'C/C++', 'JavaScript', 'TypeScript', 'PHP', 'SQL', 'HTML/CSS'],
+        'Frameworks' => ['Laravel', 'React', 'Inertia', 'Node.js', 'Express', 'Astro', 'Tailwind CSS', 'PHPUnit'],
+        'Tools & Cloud' => ['Git', 'GitHub Actions', 'Docker', 'Linux', 'MariaDB/MySQL', 'SQLite', 'REST APIs', 'AWS (Bedrock, S3)', 'Kubernetes', 'OpenShift'],
     ],
 
     // `bullets` appear on the resume; `description` appears on the portfolio card.
@@ -330,6 +331,38 @@ return [
             'bullets' => [],
         ],
         [
+            'title' => 'Rundown',
+            'subtitle' => 'Live sports analysis · Laravel, React, TypeScript',
+            'period' => '2026',
+            'description' => 'Game analysis for NFL, NBA, college football and men\'s college basketball from ESPN\'s public feeds, fetched and cached on the server, with a rule-based prediction model and a track record graded only from predictions saved before kickoff.',
+            'tags' => ['Laravel', 'React', 'TypeScript', 'REST APIs', 'PHPUnit'],
+            'url' => '/demos/rundown',
+            'repo' => null,
+            'image' => null,
+            'spec' => ['Type' => 'Live-data web app', 'Built for' => 'Personal project', 'Status' => 'Built 2026'],
+            'bullets' => [
+                'Built a live game-analysis app for NFL, NBA, college football and men\'s college basketball that fetches and caches ESPN\'s public feeds on the server and shows "data unavailable" when a feed fails.',
+                'Wrote a rule-based prediction model (injuries, rest days, home record) whose weights are named constants, so the page\'s "how this works" text is generated from the same values the model uses.',
+                'Stored each prediction before kickoff and graded it hourly after the final score with a scheduled job, so the track record cannot include picks made after the fact.',
+            ],
+        ],
+        [
+            'title' => 'Portfolio & Business Back Office',
+            'subtitle' => 'Laravel 12, Inertia, React 19, TypeScript',
+            'period' => '2026',
+            'description' => 'The app behind this site: public pages plus a private dashboard for clients, projects, invoices, expenses, leads and client demo approvals, with two-step login, a strict Content-Security-Policy, nightly backups and health checks.',
+            'tags' => ['Laravel', 'Inertia', 'React', 'TypeScript', 'Tailwind CSS', 'MariaDB'],
+            'url' => null,
+            'repo' => 'https://github.com/timwerema/portfolio',
+            'image' => null,
+            'spec' => ['Type' => 'Full-stack web app', 'Built for' => 'My own business', 'Status' => 'Live'],
+            'bullets' => [
+                'Built and deployed a full-stack app with a private dashboard for clients, projects, invoices, expenses, a lead tracker and tokenized client approval pages; runs in Docker on Linux with MariaDB.',
+                'Secured it with authenticator-app two-step login (TOTP) with one-time recovery codes, a nonce-based Content-Security-Policy, and uploaded client HTML served sandboxed.',
+                'Covered it with 155 automated tests run in GitHub Actions on PHP 8.2 and 8.4, alongside dependency audits and a secret scan; added nightly database backups and a health check every 5 minutes that emails on change.',
+            ],
+        ],
+        [
             'title' => 'Good Days',
             'subtitle' => 'AI SOP Assistant · Capstone',
             'period' => '2026',
@@ -342,8 +375,7 @@ return [
             'spec' => ['Type' => 'AI assistant (RAG)', 'Built for' => 'Capstone team', 'Status' => 'In development'],
             'bullets' => [
                 'Contributed to a retrieval-augmented generation (RAG) assistant that surfaces approved SOP guidance using Amazon Bedrock Knowledge Bases and S3-backed vector storage.',
-                'Built and evaluated keyword-query tests and "insufficient evidence" responses so the assistant declines rather than guesses when sources are missing.',
-                'Investigated PostgreSQL-backed session history and fallback-model options to keep follow-up conversations reliable.',
+                'Built and evaluated keyword-query tests and "insufficient evidence" responses so the assistant declines rather than guesses.',
             ],
         ],
         [
@@ -357,11 +389,10 @@ return [
             'repo' => null,
             'image' => null,
             // Spec rows on the home page (label => value).
+            'on_resume' => false, // the club's live site is no longer mine; kept on /hire only
             'spec' => ['Type' => 'Client website', 'Built for' => 'Soccer club in Frisco', 'Status' => 'Built 2026'],
             'bullets' => [
-                'Built and refined a JavaScript club website for events, training sessions, and member information, with Supabase-backed authentication and data.',
-                'Moved protected data access into Netlify Functions, separating client authentication from club data.',
-                'Hardened event displays with safe fallback handling so pages stay usable when data is missing.',
+                'Built a club website for events, training sessions and member information with Supabase authentication, moving protected data access into Netlify Functions.',
             ],
         ],
         [
@@ -374,6 +405,7 @@ return [
             'repo' => null,
             'image' => null,
             // Spec rows on the home page (label => value).
+            'on_resume' => false, // too vague for the resume; to be replaced by CodeSentinel AI once its facts are checked
             'spec' => ['Type' => 'Developer tooling', 'Built for' => 'Code reviewers', 'Status' => 'Ongoing'],
             'bullets' => [
                 'Created AI-assisted code review and test-generation workflows that surface security, logic, and style issues.',
@@ -469,15 +501,26 @@ return [
 
     'experience' => [
         [
+            // TODO (Timasi): confirm the exact title and start month before this goes to main.
+            'role' => 'Web & Software Developer',
+            'company' => 'Sterango',
+            'period' => '2026 - Present',
+            'summary' => 'Build websites and business software for small businesses, including a hotel booking site with mobile-money deposits (in development).',
+            'bullets' => [
+                'Build websites and business web applications for small businesses using Laravel, React, TypeScript and Astro.',
+                'Developing a booking website for a family-run hotel in Kenya with room booking and M-Pesa mobile-money deposits; the payment flow is tested against simulated M-Pesa responses ahead of launch.',
+                'Built a reusable Astro starter driven by one content file, with three style presets and optional booking and pricing sections.',
+            ],
+        ],
+        [
             'role' => 'AI RAN Intern',
             'company' => 'Nokia',
             'period' => 'May 2025 - Aug 2025',
-            'summary' => 'Built a full-stack validation portal for virtualized 5G RAN components that cut manual validation time by 65% and verification errors by 40%.',
+            'summary' => 'Built a full-stack validation portal for virtualized 5G RAN components that cut manual validation time by 65%.',
             'bullets' => [
                 'Built a full-stack validation portal for virtualized 5G RAN components (vCU/vDU) across EKS-A, OpenShift, and Wind River, reducing manual validation time by 65%.',
-                'Engineered a Node.js/Express backend that runs shell-based checks over SSH, parses infrastructure diagnostics, and returns structured JSON - reducing verification errors by 40%.',
-                'Designed a responsive HTML/CSS/JavaScript interface with node-specific workflows, expandable diagnostics, real-time status indicators, and input validation.',
-                'Partnered with 5G RAN engineers to validate containerized network function deployments - Kubernetes services, networking, monitoring, and storage - across 3+ infrastructure environments.',
+                'Engineered a Node.js/Express backend that runs shell-based checks over SSH, parses infrastructure diagnostics, and returns structured JSON to a JavaScript interface with real-time status indicators and expandable diagnostics.',
+                'Worked with 5G RAN engineers to validate containerized network function deployments across 3 Kubernetes platforms.',
             ],
         ],
         [
@@ -486,8 +529,8 @@ return [
             'period' => 'Nov 2022 - Present',
             'summary' => 'Keep concession payment systems running during high-volume sports and concert events.',
             'bullets' => [
-                'Install, configure, and maintain concession POS terminals and peripherals - payment readers, barcode scanners, and receipt printers - during high-volume sports and concert events.',
-                'Diagnose hardware, software, and network incidents on site and remotely; document fixes in ticketing workflows and restore devices to service quickly to limit disruption.',
+                'Install, configure and maintain POS terminals, payment readers, scanners and printers during high-volume arena events.',
+                'Diagnose hardware, software and network incidents on site and remotely, and document fixes in ticketing workflows.',
             ],
         ],
     ],
