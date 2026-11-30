@@ -501,10 +501,10 @@ return [
 
     'experience' => [
         [
-            // TODO (Timasi): confirm the exact title and start month before this goes to main.
+            // TODO (Timasi): confirm the exact title before this goes to main.
             'role' => 'Web & Software Developer',
             'company' => 'Sterango',
-            'period' => '2026 - Present',
+            'period' => 'Mar 2026 - Present',
             'summary' => 'Build websites and business software for small businesses, including a hotel booking site with mobile-money deposits (in development).',
             'bullets' => [
                 'Build websites and business web applications for small businesses using Laravel, React, TypeScript and Astro.',
