@@ -57,6 +57,7 @@ Each entry: what it is, why it was used here, and one thing worth being able to 
 
 | Term | What it is | Why it was used here | Worth saying in an interview |
 |---|---|---|---|
+| **Unit test (Vitest)** | A small test of one function on its own, with no browser or server. Vitest is the runner that executes them for TypeScript. | StudyLoop's slides-to-cards parsing (`npm run test:js`), so new features cannot quietly break it. | "I put tests around the parsing logic before changing it, so a refactor is checked in under a second." |
 | **Feature test** | A test that sends a request to the app and checks the response. | Every route that changes data or needs a login. | "Tests cover the failure paths: wrong user, bad file, service down." |
 | **Fake / mock** | A stand-in for a real service inside a test. | Fake ESPN, fake Claude, fake scanners. | "Fakes keep tests fast, but I also run the real tools in CI where I can." |
 | **Browser test (Playwright)** | A script that drives a real browser: clicks, types, takes screenshots. | Checking pages at phone and desktop size and catching blocked scripts. | "Unit tests passed while the page was broken in a browser; I check both." |
