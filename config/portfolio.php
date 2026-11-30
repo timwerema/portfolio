@@ -310,7 +310,9 @@ return [
     'skills' => [
         'Languages' => ['Java', 'Python', 'C/C++', 'JavaScript', 'TypeScript', 'PHP', 'SQL', 'HTML/CSS'],
         'Frameworks' => ['Laravel', 'React', 'Inertia', 'Node.js', 'Express', 'Astro', 'Tailwind CSS', 'PHPUnit'],
-        'Tools & Cloud' => ['Git', 'GitHub Actions', 'Docker', 'Linux', 'PostgreSQL', 'MariaDB/MySQL', 'Redis', 'AWS (Bedrock, S3)', 'Kubernetes', 'OpenShift'],
+        'Tools & Cloud' => ['Git', 'GitHub Actions', 'Docker', 'Linux', 'PostgreSQL', 'MySQL', 'Redis', 'AWS (Bedrock, S3)', 'Kubernetes', 'OpenShift'],
+        // Not earned yet: keep "in progress" in the label until each one is passed, then move it to its own earned line.
+        'Certifications (in progress)' => ['CompTIA Security+', 'AWS Certified Cloud Practitioner', 'ISC2 Certified in Cybersecurity (CC)'],
     ],
 
     // `bullets` appear on the resume; `description` appears on the portfolio card.
@@ -390,7 +392,9 @@ return [
             // Spec rows on the home page (label => value).
             'spec' => ['Type' => 'AI assistant (RAG)', 'Built for' => 'Capstone team', 'Status' => 'In development'],
             'bullets' => [
-                'Contributed to a RAG assistant on Amazon Bedrock Knowledge Bases with S3 vector storage; built tests and "insufficient evidence" responses so it declines rather than guesses.',
+                'Contributed to a retrieval-augmented generation (RAG) assistant that helps staff find approved standard operating procedures, built on Amazon Bedrock Knowledge Bases with S3-backed vector storage.',
+                'Built and evaluated keyword-query tests and "insufficient evidence" responses so the assistant declines rather than guesses when its sources do not cover a question.',
+                'Investigated PostgreSQL-backed session history and fallback-model options to keep follow-up conversations reliable.',
             ],
         ],
         [
