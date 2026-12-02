@@ -1,5 +1,7 @@
 import '@fontsource-variable/plus-jakarta-sans/wght';
 
+import Lab from '@/components/studyloop/lab';
+import { emptyLab, type LabState } from '@/lib/oslab';
 import { type Draft, notesToCards, readPdf, readPptx, slidesToCards } from '@/lib/slides';
 import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft, Check, Download, FileUp, Pencil, Printer, RotateCcw, Star, Timer, Trash2, Upload, X } from 'lucide-react';
@@ -67,8 +69,8 @@ type Card = {
     wrong: number;
 };
 type Course = { id: string; name: string; examName: string; examDate: string; notes: NotesRule; format: Format; cards: Card[] };
-type Store = { courses: Course[]; active: string };
-type Mode = 'review' | 'quiz' | 'recall' | 'explain' | 'drill' | 'sheet' | 'index' | 'trouble';
+type Store = { courses: Course[]; active: string; lab?: LabState };
+type Mode = 'lab' | 'review' | 'quiz' | 'recall' | 'explain' | 'drill' | 'sheet' | 'index' | 'trouble';
 
 const KEY = 'studyloop.v1';
 const DAY = 86400000;
@@ -156,8 +158,10 @@ function options(card: Card, all: Card[]) {
 function plan(c: Course) {
     const base: Record<NotesRule, Mode[]> = { closed: ['review', 'recall'], sheet: ['sheet', 'review'], open: ['index', 'drill'] };
     const fmt: Record<Format, Mode[]> = { mc: ['quiz'], short: ['recall'], written: ['explain'], mixed: ['quiz', 'recall', 'explain'] };
-    const recommended = [...new Set([...base[c.notes], ...fmt[c.format], 'drill' as Mode])];
-    const all: Mode[] = ['review', 'quiz', 'recall', 'explain', 'drill', 'sheet', 'index', 'trouble'];
+    // The practice lab is built for an operating-systems exam, so it leads for that course and trails for others.
+    const os = /operating|\bOS\b|4348/i.test(c.name);
+    const recommended = [...new Set([...(os ? ['lab' as Mode] : []), ...base[c.notes], ...fmt[c.format], 'drill' as Mode])];
+    const all: Mode[] = ['review', 'quiz', 'recall', 'explain', 'drill', 'sheet', 'index', 'trouble', 'lab'];
     const tips: string[] = [];
     if (c.notes === 'closed')
         tips.push('Closed notes: you need to pull answers from memory, not just recognize them. Do Review daily and type answers in Recall.');
@@ -176,6 +180,7 @@ function plan(c: Course) {
 }
 
 const MODE_LABEL: Record<Mode, string> = {
+    lab: 'Practice lab',
     review: 'Review',
     quiz: 'Quiz',
     recall: 'Recall',
@@ -981,7 +986,7 @@ export default function StudyLoop() {
                                     format: 'mixed',
                                     cards: [],
                                 };
-                                setStore({ courses: [...store.courses, c], active: c.id });
+                                setStore({ ...store, courses: [...store.courses, c], active: c.id });
                                 setNewName('');
                                 setMode(null);
                             }}
@@ -1229,6 +1234,13 @@ export default function StudyLoop() {
                             this exam
                         </p>
                         <div role="tabpanel" className="mt-5" key={`${course.id}-${activeMode}`}>
+                            {activeMode === 'lab' && (
+                                <Lab
+                                    lab={store.lab ?? emptyLab()}
+                                    onChange={(fn) => setStore((s) => (s ? { ...s, lab: fn(s.lab ?? emptyLab()) } : s))}
+                                    examDate={course.examDate}
+                                />
+                            )}
                             {activeMode === 'review' && <Review cards={course.cards} grade={grade} toggleStar={toggleStar} />}
                             {activeMode === 'quiz' && <Quiz cards={course.cards} grade={grade} />}
                             {activeMode === 'recall' && <Recall cards={course.cards} grade={grade} />}
@@ -1277,7 +1289,7 @@ export default function StudyLoop() {
                                 if (!confirm(`Delete "${course.name}" and all its cards?`)) return;
                                 const rest = store.courses.filter((c) => c.id !== course.id);
                                 const next = rest.length ? rest : [sampleCourse()];
-                                setStore({ courses: next, active: next[0].id });
+                                setStore({ ...store, courses: next, active: next[0].id });
                                 setMode(null);
                             }}
                         >

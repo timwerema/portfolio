@@ -9,7 +9,7 @@
         "client:new": "node client-sites/new-client.mjs",
         "format:check": "prettier --check resources/",
         "lint": "eslint . --fix",
-        "test:js": "vitest run resources/js",
+        "test:js": "vitest run resources/js scripts",
         "resume:pdf": "node scripts/resume-pdf.mjs",
         "brand:assets": "node scripts/brand-assets.mjs",
         "demo:previews": "node scripts/demo-previews.mjs"
