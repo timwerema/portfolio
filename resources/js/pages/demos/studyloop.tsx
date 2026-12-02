@@ -1239,6 +1239,12 @@ export default function StudyLoop() {
                                     lab={store.lab ?? emptyLab()}
                                     onChange={(fn) => setStore((s) => (s ? { ...s, lab: fn(s.lab ?? emptyLab()) } : s))}
                                     examDate={course.examDate}
+                                    onCards={(cards) => {
+                                        const have = new Set(course.cards.map((c) => norm(c.term)));
+                                        const fresh = cards.filter((c) => !have.has(norm(c.term)));
+                                        editCards((cs) => [...cs, ...fresh.map(toCard)]);
+                                        return fresh.length;
+                                    }}
                                 />
                             )}
                             {activeMode === 'review' && <Review cards={course.cards} grade={grade} toggleStar={toggleStar} />}

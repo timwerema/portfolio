@@ -9,8 +9,10 @@ import {
     type Mistake,
     MOCK_MINUTES,
     nextUp,
+    type PackCard,
     type Problem,
     readiness,
+    readPack,
     record,
     type Row,
     seeded,
@@ -22,9 +24,10 @@ import {
     type TopicId,
     topicMastery,
     TOPICS,
+    usePack,
 } from '@/lib/oslab';
-import { ArrowLeft, ArrowRight, Check, Flame, Lightbulb, Play, Timer, X } from 'lucide-react';
-import { type CSSProperties, type FormEvent, type ReactNode, useEffect, useState } from 'react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, FileUp, Flame, Lightbulb, Play, Timer, Trash2, X } from 'lucide-react';
+import { type ChangeEvent, type CSSProperties, type FormEvent, type ReactNode, useEffect, useState } from 'react';
 
 /*
  * StudyLoop practice lab: short interactive problems for an operating-systems exam (plus quick Python reps).
@@ -84,7 +87,13 @@ type Mock = { items: ReturnType<typeof buildMock>; pi: number; si: number; answe
 type Wrong = Mistake & { topic: TopicId };
 type Result = { score: number; byTopic: Record<string, [number, number]>; wrong: Wrong[]; weak: string[]; seconds: number };
 
-type Props = { lab: LabState; onChange: (fn: (lab: LabState) => LabState) => void; examDate: string };
+type Props = {
+    lab: LabState;
+    onChange: (fn: (lab: LabState) => LabState) => void;
+    examDate: string;
+    /** Add a course pack's flashcards to the current course; returns how many were new. */
+    onCards?: (cards: PackCard[]) => number;
+};
 
 function Rows({ rows }: { rows?: Row[] }) {
     if (!rows?.length) return null;
@@ -150,6 +159,7 @@ function Bar({ value }: { value: number }) {
 function Ask({
     step,
     isCode,
+    codeChoices = isCode,
     input,
     setInput,
     onAnswer,
@@ -157,6 +167,7 @@ function Ask({
 }: {
     step: Step;
     isCode: boolean;
+    codeChoices?: boolean;
     input: string;
     setInput: (s: string) => void;
     onAnswer: (v: string) => void;
@@ -184,8 +195,8 @@ function Ask({
                                 style={{
                                     borderColor: right ? C.mint : picked ? C.red : C.line,
                                     background: right ? C.mintBg : picked ? C.redBg : 'transparent',
-                                    fontFamily: isCode ? mono : undefined,
-                                    whiteSpace: isCode ? 'pre-wrap' : undefined,
+                                    fontFamily: codeChoices ? mono : undefined,
+                                    whiteSpace: codeChoices ? 'pre-wrap' : undefined,
                                     opacity: locked && !right && !picked ? 0.55 : 1,
                                 }}
                             >
@@ -297,7 +308,9 @@ function Grades({ lab, onChange, mock }: { lab: LabState; onChange: Props['onCha
     );
 }
 
-export default function Lab({ lab, onChange, examDate }: Props) {
+export default function Lab({ lab, onChange, examDate, onCards }: Props) {
+    usePack(lab.pack);
+    const [packNote, setPackNote] = useState('');
     const [now, setNow] = useState(() => Date.now());
     const [sess, setSess] = useState<Sess | null>(null);
     const [mock, setMock] = useState<Mock | null>(null);
@@ -311,6 +324,22 @@ export default function Lab({ lab, onChange, examDate }: Props) {
 
     const today = localDay(now);
     const touchDay = (l: LabState): string[] => (l.days.includes(today) ? l.days : [...l.days, today].slice(-60));
+
+    const loadPack = async (e: ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (!file) return;
+        try {
+            const pack = readPack(JSON.parse(await file.text()));
+            const added = onCards ? onCards(pack.cards) : 0;
+            onChange((l) => ({ ...l, pack: { name: pack.name, problems: pack.problems } }));
+            setPackNote(
+                `Loaded "${pack.name}": ${pack.problems.length} exercises${onCards ? ` and ${added} new flashcard${added === 1 ? '' : 's'} (in the Review, Quiz and Recall tabs)` : ''}. It stays on this device.`,
+            );
+        } catch (err) {
+            setPackNote(err instanceof Error ? err.message : 'Could not read that file.');
+        }
+    };
 
     /* ---------------------------------------------------------- practice session */
 
@@ -329,7 +358,7 @@ export default function Lab({ lab, onChange, examDate }: Props) {
             hints: 0,
             hint: false,
             demo: !!opts.demo,
-            intro: !opts.demo && !opts.skipIntro && !lab.skills[id],
+            intro: !opts.demo && !opts.skipIntro && !lab.skills[id] && !skill.pack,
             t0: Date.now(),
             budget: beatClock && !opts.demo ? problem.steps.length * SECONDS_PER_STEP : null,
             queue: opts.queue ?? [],
@@ -463,6 +492,12 @@ export default function Lab({ lab, onChange, examDate }: Props) {
             <ArrowLeft className="size-4" /> Overview
         </button>
     );
+    const fromPack = (
+        <p className="mt-6 text-xs" style={{ color: C.soft }}>
+            From your course pack: the question and the answer key come from your professor's materials. Explanations of mistakes are added study
+            notes.
+        </p>
+    );
     const generated = (
         <p className="mt-6 text-xs" style={{ color: C.soft }}>
             Generated practice. Numbers are random and the answer is computed with the standard textbook method, not taken from your professor's
@@ -506,7 +541,8 @@ export default function Lab({ lab, onChange, examDate }: Props) {
                     <Rows rows={step.view} />
                     <Ask
                         step={step}
-                        isCode={false}
+                        isCode={!!it.problem.codeAsks}
+                        codeChoices={!!it.problem.codeChoices}
                         input={mock.input}
                         setInput={(input) => setMock({ ...mock, input })}
                         onAnswer={mockAnswer}
@@ -704,10 +740,10 @@ export default function Lab({ lab, onChange, examDate }: Props) {
                             className={`${btn} border`}
                             style={outline}
                         >
-                            Same skill, new numbers
+                            {skill.pack ? 'Try it again' : 'Same skill, new numbers'}
                         </button>
                     </div>
-                    {generated}
+                    {skill.pack ? fromPack : generated}
                 </div>
             );
         }
@@ -716,7 +752,7 @@ export default function Lab({ lab, onChange, examDate }: Props) {
         const locked = sess.demo ? { ok: true, yours: step.answer } : sess.answered;
         const trap = sess.answered && !sess.answered.ok ? diagnose(step, sess.answered.yours) : undefined;
         const left = sess.budget !== null ? sess.budget - elapsed : null;
-        const canHint = !sess.demo && !locked && (lab.skills[sess.skill]?.level ?? 1) <= 2;
+        const canHint = !sess.demo && !locked && !!step.hint && (lab.skills[sess.skill]?.level ?? 1) <= 2;
         return (
             <div>
                 <style>{CSS}</style>
@@ -742,6 +778,11 @@ export default function Lab({ lab, onChange, examDate }: Props) {
                     <Bar value={((sess.idx + (locked ? 1 : 0)) / p.steps.length) * 100} />
                 </div>
                 <h3 className="mt-4 text-xl font-extrabold">{p.title}</h3>
+                {p.source && (
+                    <p className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold" style={{ color: C.gold }}>
+                        <BookOpen className="size-4" /> {p.source}
+                    </p>
+                )}
                 <p className="mt-2">{p.setup}</p>
                 {p.code && <Code>{p.code}</Code>}
                 {p.rules && (
@@ -753,7 +794,8 @@ export default function Lab({ lab, onChange, examDate }: Props) {
                     <Rows rows={locked && step.after ? step.after : step.view} />
                     <Ask
                         step={step}
-                        isCode={isCode}
+                        isCode={isCode || !!p.codeAsks}
+                        codeChoices={isCode || !!p.codeChoices}
                         input={sess.demo ? step.answer : sess.input}
                         setInput={(input) => setSess({ ...sess, input })}
                         onAnswer={answer}
@@ -915,6 +957,9 @@ export default function Lab({ lab, onChange, examDate }: Props) {
                                             style={{ borderColor: !st ? C.line : pct >= 75 ? C.mint : st.box === 0 ? C.red : C.gold, color: C.ink }}
                                             aria-label={`${s.name}: ${st ? `${pct}% mastered, level ${st.level}` : 'not started'}`}
                                         >
+                                            {s.pack && (
+                                                <BookOpen className="size-4" style={{ color: C.gold }} aria-label="From your professor's materials" />
+                                            )}
                                             {s.name}
                                             <span className="text-xs" style={{ color: C.soft, fontFamily: mono }}>
                                                 {st ? `${pct}%` : 'new'}
@@ -927,6 +972,42 @@ export default function Lab({ lab, onChange, examDate }: Props) {
                     );
                 })}
             </ul>
+
+            <div className="border-t py-4" style={{ borderColor: C.line }}>
+                <p className="font-bold">Course pack</p>
+                <p className="mt-1 text-sm" style={{ color: C.soft }}>
+                    {lab.pack
+                        ? `"${lab.pack.name}" is loaded: ${lab.pack.problems.length} of your professor's exercises, marked with a book icon in the topics above.`
+                        : "Load a course pack (.json) with your professor's own exercises and flashcards. It is read on this device and never uploaded."}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-3">
+                    <label
+                        className={`${btn} cursor-pointer border focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--sl-brand)]`}
+                        style={outline}
+                    >
+                        <FileUp className="size-4" /> {lab.pack ? 'Replace course pack' : 'Load course pack'}
+                        <input type="file" accept=".json,application/json" onChange={loadPack} className="sr-only" />
+                    </label>
+                    {lab.pack && (
+                        <button
+                            type="button"
+                            onClick={() => {
+                                onChange((l) => ({ ...l, pack: undefined }));
+                                setPackNote('Course pack removed. Its flashcards stay in the course until you delete them.');
+                            }}
+                            className={`${btn} border`}
+                            style={{ borderColor: C.line, color: C.soft }}
+                        >
+                            <Trash2 className="size-4" /> Remove
+                        </button>
+                    )}
+                </div>
+                {packNote && (
+                    <p className="mt-2 text-sm" role="status">
+                        {packNote}
+                    </p>
+                )}
+            </div>
 
             <details className="border-t py-4" style={{ borderColor: C.line }}>
                 <summary className="min-h-11 cursor-pointer py-2 font-bold">Mistake history ({lab.mistakes.length})</summary>

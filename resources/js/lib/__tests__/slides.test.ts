@@ -78,6 +78,19 @@ describe('tidySlides', () => {
         expect(out[0].lines).toEqual(['Memory is split into fixed-size frames']);
     });
 
+    it('drops "Last updated ... 12 / 121" footers, author lines and table-of-contents slides', () => {
+        const out = tidySlides([
+            slide(1, 'Table of Contents', ['Race Conditions An Illustration of the problem', 'Locks and semaphores and monitors in detail']),
+            slide(2, 'Semaphores', [
+                'A semaphore is an integer with two atomic operations',
+                'Last updated: June 3, 2024 12 / 121',
+                'Jane Smith (UT Dallas)',
+            ]),
+        ]);
+        expect(slidesToCards(out, 'L').map((c) => c.term)).not.toContain('Table of Contents');
+        expect(out.flatMap((s) => s.lines).join(' ')).not.toMatch(/Last updated|UT Dallas/);
+    });
+
     it('strips a header that repeats on most slides', () => {
         const raw = Array.from({ length: 8 }, (_, i) =>
             slide(i + 1, 'CS 4348 Operating Systems', [`Topic ${i}`, `This slide explains idea number ${i} in detail`]),

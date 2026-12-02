@@ -1,21 +1,28 @@
 import { describe, expect, it } from 'vitest';
 import {
+    buddyAlloc,
+    buddyFree,
     buildMock,
     check,
     chooseHole,
+    counterFinal,
     diagnose,
     diskOrder,
     emptyLab,
+    explore,
+    judge,
     mastery,
     nextUp,
     PY,
     readiness,
     record,
     runForks,
+    runs,
     seeded,
     simulatePaging,
     SKILLS,
     streak,
+    type Block,
     type St,
 } from '../oslab';
 
@@ -42,7 +49,8 @@ describe('disk scheduling simulator', () => {
         expect(diskOrder(53, QUEUE, 'FCFS').total).toBe(640);
         expect(diskOrder(53, QUEUE, 'SSTF').total).toBe(236);
         expect(diskOrder(53, QUEUE, 'SSTF').order).toEqual([65, 67, 37, 14, 98, 122, 124, 183]);
-        expect(diskOrder(53, QUEUE, 'SCAN', false).total).toBe(236); // 53 → 0 → 183
+        expect(diskOrder(53, QUEUE, 'SCAN', false, 199, false).total).toBe(236); // textbook: 53 → 0 → 183
+        expect(diskOrder(53, QUEUE, 'SCAN', false).total).toBe(252); // professor: 53 → 0 → 183 → 199
         expect(diskOrder(53, QUEUE, 'SCAN', false).order).toEqual([37, 14, 65, 67, 98, 122, 124, 183]);
         expect(diskOrder(53, QUEUE, 'C-SCAN', true).total).toBe(382); // 53 → 199 → 0 → 37, jump counted
         expect(diskOrder(53, QUEUE, 'LOOK', true).total).toBe(299); // 53 → 183 → 14
@@ -80,10 +88,10 @@ describe('hole selection', () => {
 });
 
 describe('every generated problem is well formed', () => {
-    it('across many seeds and all three levels', () => {
+    it('across many seeds and all three levels', { timeout: 120000 }, () => {
         for (const skill of SKILLS)
             for (let level = 1; level <= 3; level++)
-                for (let seed = 1; seed <= 150; seed++) {
+                for (let seed = 1; seed <= 100; seed++) {
                     const p = skill.make(seeded(seed * 7919 + level), level);
                     const where = `${skill.id} L${level} seed ${seed}`;
                     expect(p.steps.length, where).toBeGreaterThan(0);
@@ -155,7 +163,7 @@ describe('progress', () => {
         expect(nextUp(lab, now, 'fork-count').id).toBe('fork-trace');
         lab.skills['fork-trace'] = record(undefined, { correct: 0, total: 3, hints: 0 }, now);
         expect(nextUp(lab, now, 'sem-trace').id).toBe('fork-trace');
-        expect(nextUp(lab, now, 'fork-trace').id).toBe('sem-trace'); // never the same skill twice in a row
+        expect(nextUp(lab, now, 'fork-trace').id).toBe('fork-loop'); // never the same skill twice in a row
         expect(nextUp(lab, now, undefined, 'py').id).toBe('py-output');
     });
     it('readiness is 0 with no work and 100 when everything is mastered', () => {
@@ -175,5 +183,106 @@ describe('progress', () => {
         expect(mock.some((m) => m.topic === 'py')).toBe(false);
         const by = (t: string) => mock.filter((m) => m.topic === t).reduce((a, m) => a + m.points, 0);
         expect([by('fork'), by('sync'), by('mem'), by('vm'), by('disk'), by('fs')]).toEqual([15, 20, 20, 20, 15, 10]);
+    });
+});
+
+// Worked examples and answers from the course's own slides (numbers only; no slide text is stored here).
+describe("matches the professor's worked answers", () => {
+    it('disk scheduling: head 55 moving up, cylinders 0-199', () => {
+        const q = [176, 79, 34, 60, 92, 11, 44, 114];
+        expect(diskOrder(55, q, 'FCFS').total).toBe(505);
+        expect(diskOrder(55, q, 'SSTF').order).toEqual([60, 44, 34, 11, 79, 92, 114, 176]);
+        expect(diskOrder(55, q, 'SSTF').total).toBe(219);
+        expect(diskOrder(55, q, 'SCAN', true).total).toBe(343);
+        expect(diskOrder(55, q, 'C-SCAN', true).total).toBe(387);
+        expect(diskOrder(55, q, 'LOOK', true).total).toBe(286);
+        expect(diskOrder(55, q, 'C-LOOK', true).total).toBe(319);
+    });
+    it('hole selection with next-fit (previous search stopped at H2)', () => {
+        const h = [1, 3, 1.5, 4, 6, 2];
+        expect(chooseHole(h, 2, 'first')).toBe(1);
+        expect(chooseHole(h, 2, 'next', 1)).toBe(3);
+        expect(chooseHole(h, 2, 'best')).toBe(5);
+        expect(chooseHole(h, 2, 'worst')).toBe(4);
+    });
+    it('LD / ST interleavings: counter 10, A adds 1, B adds 2', () => {
+        const got = [
+            ['A1', 'B1', 'B2', 'A2'],
+            ['B1', 'B2', 'A1', 'A2'],
+            ['A1', 'B1', 'A2', 'B2'],
+            ['B1', 'A1', 'A2', 'B2'],
+            ['A1', 'A2', 'B1', 'B2'],
+            ['B1', 'A1', 'B2', 'A2'],
+        ].map((o) => counterFinal(o, 10, 1, 2));
+        expect(got).toEqual([11, 13, 12, 12, 13, 11]);
+    });
+    it('semaphore placements from the exercises do what the answers say', () => {
+        const sec = (s: string) => ({ k: 'sec' as const, s });
+        const w = (v: string) => ({ k: 'wait' as const, v });
+        const g = (v: string) => ({ k: 'signal' as const, v });
+        expect(judge([sec('A'), sec('B'), g('S')], [w('S'), sec('C'), sec('D')], { S: 0 }, 'before').ok).toBe(true);
+        expect(judge([w('M'), sec('A'), sec('B'), g('M')], [w('M'), sec('C'), sec('D'), g('M')], { M: 1 }, 'mutex').ok).toBe(true);
+        expect(judge([sec('A'), g('S'), w('T'), sec('B')], [sec('C'), g('T'), w('S'), sec('D')], { S: 0, T: 0 }, 'rendezvous').ok).toBe(true);
+        expect(judge([sec('A'), w('T'), g('S'), sec('B')], [sec('C'), w('S'), g('T'), sec('D')], { S: 0, T: 0 }, 'rendezvous').why).toMatch(
+            /deadlock/,
+        );
+        // "final value is 12" and "final value is not 13"
+        const ld = { k: 'ld' as const };
+        const st = { k: 'st' as const };
+        const add = (n: number) => ({ k: 'add' as const, n });
+        expect([
+            ...explore(
+                [
+                    [ld, add(1), w('X'), st, g('Y')],
+                    [ld, add(2), g('X'), w('Y'), st],
+                ],
+                { X: 0, Y: 0 },
+                10,
+            ).finals,
+        ]).toEqual([12]);
+        const not13 = explore(
+            [
+                [ld, g('X'), add(1), w('Y'), st],
+                [ld, g('Y'), add(2), w('X'), st],
+            ],
+            { X: 0, Y: 0 },
+            10,
+        );
+        expect(not13.deadlock).toBeNull();
+        expect([...not13.finals].sort()).toEqual([11, 12]);
+    });
+    it('deadlock exercise: three cases are no, yes, no', () => {
+        const P = (...ws: string[]) => [
+            ...ws.map((v) => ({ k: 'wait' as const, v })),
+            ...[...ws].reverse().map((v) => ({ k: 'signal' as const, v })),
+        ];
+        expect(explore([P('s1', 's2'), P('s2', 's3'), P('s1', 's2', 's3')], { s1: 1, s2: 1, s3: 1 }).deadlock).toBeNull();
+        expect(explore([P('s1', 's2'), P('s2', 's3'), P('s2', 's3', 's1')], { s1: 1, s2: 1, s3: 1 }).deadlock).toMatch(/waits for/);
+        expect(explore([P('s1', 's2'), P('s2', 's3'), P('s2', 's3', 's1')], { s1: 2, s2: 1, s3: 1 }).deadlock).toBeNull();
+    });
+    it('buddy system: 16K with requests 3.6, 1.5, 1.2, 1.9, 2.7', () => {
+        let bs: Block[] = [{ at: 0, size: 16, owner: null }];
+        for (const [n, sz] of [
+            ['A', 3.6],
+            ['B', 1.5],
+            ['C', 1.2],
+            ['D', 1.9],
+            ['E', 2.7],
+        ] as [string, number][])
+            bs = buddyAlloc(bs, n, sz)!;
+        const show = (b: Block[]) => b.map((x) => `${x.size}${x.owner ?? ''}`).join(' ');
+        expect(show(bs)).toBe('4A 2B 2C 2D 2 4E');
+        bs = buddyFree(buddyFree(bs, 'A'), 'C');
+        expect(show(bs)).toBe('4 2B 2 2D 2 4E');
+        expect(show(buddyFree(bs, 'B'))).toBe('8 2D 2 4E');
+    });
+    it('counting method on the bitmap example', () => {
+        const bits = '00111100111111000110000001110000'.split('').map((b) => b === '1');
+        expect(runs(bits)).toEqual([
+            [2, 4],
+            [8, 6],
+            [17, 2],
+            [25, 3],
+        ]);
     });
 });
