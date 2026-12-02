@@ -9,6 +9,7 @@
         "client:new": "node client-sites/new-client.mjs",
         "format:check": "prettier --check resources/",
         "lint": "eslint . --fix",
+        "test:js": "vitest run resources/js scripts",
         "resume:pdf": "node scripts/resume-pdf.mjs",
         "brand:assets": "node scripts/brand-assets.mjs",
         "demo:previews": "node scripts/demo-previews.mjs"
@@ -23,7 +24,8 @@
         "prettier": "^3.4.2",
         "prettier-plugin-organize-imports": "^4.1.0",
         "prettier-plugin-tailwindcss": "^0.6.11",
-        "typescript-eslint": "^8.23.0"
+        "typescript-eslint": "^8.23.0",
+        "vitest": "^5.1.2"
     },
     "dependencies": {
         "@fontsource-variable/archivo": "^5.3.0",

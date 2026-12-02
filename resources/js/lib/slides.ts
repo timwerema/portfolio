@@ -12,7 +12,7 @@ const GENERIC =
 
 /** Slides that rarely hold testable content. */
 const SKIP =
-    /^(outline|agenda|overview|today|questions\??|any questions|thank you|thanks|references|sources|announcements?|reminders?|.*: an illustration|.*hardware$|two memory accesses)$/i;
+    /^(outline|agenda|overview|today|questions\??|any questions|thank you|thanks|references|sources|announcements?|reminders?|table of contents( [ivx]+)?|contents|chapter \d+.*|\(sections? .*|.*: an illustration|.*hardware$|two memory accesses)$/i;
 
 const clean = (s: string) =>
     s
@@ -23,7 +23,7 @@ const clean = (s: string) =>
 
 /** Footers and running headers that LaTeX/Beamer decks repeat on every slide. */
 const FOOTER =
-    /^(\d+\s*\/\s*\d+|(january|february|march|april|may|june|july|august|september|october|november|december) \d{1,2}, \d{4}|[A-Z][a-z]+ [A-Z][a-z]+ \(.*\)|\d+)$/i;
+    /^(\d+\s*\/\s*\d+|last updated:? .*|.*\(ut dallas\)|(january|february|march|april|may|june|july|august|september|october|november|december) \d{1,2}, \d{4}|[A-Z][a-z]+ [A-Z][a-z]+ \(.*\)|\d+)$/i;
 
 /** Lines that are only diagram labels (numbers, 1-2 short tokens, single letters). */
 const LABEL = /^([\d.,]+[A-Za-z]{0,2}|[A-Za-z]\d?|[a-z]{1,3}|\w+\s\d+|(P|B|H|segment|frame|page|process)\s?\d+)$/i;
