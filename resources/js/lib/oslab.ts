@@ -6,29 +6,10 @@
  * Nothing here comes from a professor's slides; those become flashcards through lib/slides.ts.
  */
 
-export type Rng = () => number;
+import { int, pick, type Rng, seeded, shuffled } from './rng';
+import { SEC_SKILLS } from './secplus';
 
-/** Small seeded random generator (mulberry32), so a test can replay the exact same problem. */
-export function seeded(seed: number): Rng {
-    let a = seed >>> 0;
-    return () => {
-        a = (a + 0x6d2b79f5) >>> 0;
-        let t = a;
-        t = Math.imul(t ^ (t >>> 15), t | 1);
-        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-}
-const int = (r: Rng, lo: number, hi: number) => lo + Math.floor(r() * (hi - lo + 1));
-const pick = <T>(r: Rng, xs: readonly T[]): T => xs[Math.floor(r() * xs.length)];
-const shuffled = <T>(r: Rng, xs: readonly T[]): T[] => {
-    const a = [...xs];
-    for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(r() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-};
+export { seeded, type Rng };
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
 export type Tone = 'now' | 'hit' | 'fault' | 'free' | 'used' | 'dim';
@@ -66,7 +47,7 @@ export type Problem = {
     source?: string;
 };
 
-export type TopicId = 'fork' | 'sync' | 'mem' | 'vm' | 'disk' | 'fs' | 'py';
+export type TopicId = 'fork' | 'sync' | 'mem' | 'vm' | 'disk' | 'fs' | 'py' | 'sec';
 export const TOPICS: { id: TopicId; name: string; extra?: boolean }[] = [
     { id: 'fork', name: 'Process creation' },
     { id: 'sync', name: 'Synchronization' },
@@ -75,6 +56,7 @@ export const TOPICS: { id: TopicId; name: string; extra?: boolean }[] = [
     { id: 'disk', name: 'Mass storage' },
     { id: 'fs', name: 'File systems' },
     { id: 'py', name: 'Python reflexes (timed tests)', extra: true },
+    { id: 'sec', name: 'Security+ (cyber)', extra: true },
 ];
 
 export type Skill = {
@@ -3219,6 +3201,7 @@ const ORDER = [
     'py-output',
 ];
 RAW.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+RAW.push(...SEC_SKILLS);
 export const SKILLS: Skill[] = RAW.map((s) => ({ ...s, make: (r, level) => tidy(s.make(r, level)) }));
 export const skillById = (id: string) => SKILLS.find((s) => s.id === id)!;
 
@@ -3238,7 +3221,11 @@ export type LabState = {
     mocks: MockResult[];
     grades?: Record<string, string>;
     pack?: { name: string; problems: PackProblem[] };
+    clash?: ClashState;
 };
+/** Battle-mode progress (see lib/clash.ts). Kept on the device with everything else. */
+export type ClashRecord = { rating: number; wins: number; losses: number; streak: number; bestCombo: number };
+export type ClashState = { xp: number; arenas: Record<string, ClashRecord>; muted?: boolean };
 export const emptyLab = (): LabState => ({ skills: {}, mistakes: [], days: [], mocks: [] });
 
 /* ------------------------------------------------------------------ course packs (private, loaded on the device) */
@@ -3318,7 +3305,8 @@ export function record(prev: SkillState | undefined, res: { correct: number; tot
 export const mastery = (s?: SkillState) => (s ? Math.round((s.box / 4) * 100) : 0);
 const graded = (topic?: TopicId) => SKILLS.filter((s) => s.points > 0 && (!topic || s.topic === topic));
 export function topicMastery(lab: LabState, topic: TopicId): number {
-    const skills = topic === 'py' ? SKILLS.filter((s) => s.topic === 'py') : graded(topic);
+    const skills = graded(topic).length ? graded(topic) : SKILLS.filter((s) => s.topic === topic && !s.pack);
+    if (!skills.length) return 0;
     const weight = skills.reduce((a, s) => a + (s.points || 1), 0);
     return Math.round(skills.reduce((a, s) => a + (s.points || 1) * mastery(lab.skills[s.id]), 0) / weight);
 }

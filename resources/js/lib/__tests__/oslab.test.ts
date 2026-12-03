@@ -286,3 +286,91 @@ describe("matches the professor's worked answers", () => {
         ]);
     });
 });
+
+describe('Security+ generators', () => {
+    it('subnet maths', async () => {
+        const { maskOf, network } = await import('../secplus');
+        expect(maskOf(24)).toBe('255.255.255.0');
+        expect(maskOf(26)).toBe('255.255.255.192');
+        expect(maskOf(22)).toBe('255.255.252.0');
+        expect(maskOf(30)).toBe('255.255.255.252');
+        expect(network([192, 168, 1, 130], 26)).toEqual({ net: '192.168.1.128', broadcast: '192.168.1.191', hosts: 62 });
+        expect(network([10, 20, 5, 77], 22)).toEqual({ net: '10.20.4.0', broadcast: '10.20.7.255', hosts: 1022 });
+        expect(network([172, 16, 9, 9], 30)).toEqual({ net: '172.16.9.8', broadcast: '172.16.9.11', hosts: 2 });
+    });
+    it('fact tables have no duplicate keys', async () => {
+        const { PORTS, ALGOS, ATTACKS, FACTORS, IR } = await import('../secplus');
+        for (const t of [
+            PORTS.map((p) => p[0]),
+            PORTS.map((p) => String(p[1])),
+            ALGOS.map((a) => a[0]),
+            ATTACKS.map((a) => a[0]),
+            FACTORS.map((f) => f[0]),
+            IR,
+        ])
+            expect(new Set(t).size).toBe(t.length);
+        expect(Object.fromEntries(PORTS.map(([s, p]) => [s, p]))).toMatchObject({ SSH: 22, DNS: 53, HTTPS: 443, RDP: 3389, LDAPS: 636, SMB: 445 });
+    });
+    it('risk maths: SLE = AV × EF and ALE = SLE × ARO', () => {
+        for (let seed = 1; seed < 60; seed++) {
+            const p = SKILLS.find((s) => s.id === 'sec-risk')!.make(seeded(seed), 2);
+            const [av, ef] = [Number(p.setup.match(/worth \$([\d,]+)/)![1].replace(/,/g, '')), Number(p.setup.match(/destroy (\d+)%/)![1])];
+            expect(Number(p.steps[0].answer)).toBe((av * ef) / 100);
+            const aro = Number(p.steps[1].why.match(/× ([\d.]+) =/)![1]);
+            expect(Number(p.steps[1].answer)).toBeCloseTo(Number(p.steps[0].answer) * aro);
+        }
+    });
+    it('are not part of the OS mock exam or readiness', () => {
+        expect(buildMock(seeded(2)).some((m) => m.topic === 'sec')).toBe(false);
+        expect(nextUp(emptyLab(), 0, undefined, 'sec').id).toBe('sec-cia');
+    });
+});
+
+describe('clash battle rules', () => {
+    it('ranks, levels and matchmaking', async () => {
+        const c = await import('../clash');
+        expect(c.rank(999).name).toBe('Bronze');
+        expect(c.rank(1000)).toEqual({ name: 'Silver', floor: 1000, next: 1150 });
+        expect(c.rank(2000).next).toBeNull();
+        expect(c.level(0)).toEqual({ level: 1, into: 0, need: 100 });
+        expect(c.level(100)).toEqual({ level: 2, into: 0, need: 200 });
+        expect(c.level(350)).toEqual({ level: 3, into: 50, need: 300 });
+        expect(c.opponent('sec', 1000)).toMatchObject({ tier: 1, name: 'Phisher', rating: 1050 });
+        expect(c.opponent('os', 800).tier).toBe(0);
+        expect(c.opponent('os', 5000).name).toBe('Kernel Panic');
+    });
+    it('fast answers and streaks hit harder; damage is capped', async () => {
+        const c = await import('../clash');
+        expect(c.hit(0, 0)).toBe(20);
+        expect(c.hit(1, 0)).toBe(30);
+        expect(c.hit(0.5, 2)).toBe(33);
+        expect(c.hit(5, 99)).toBe(50);
+        expect(c.hurt(3)).toBeGreaterThan(c.hurt(0));
+    });
+    it('rating: beating a stronger opponent is worth more than a weaker one', async () => {
+        const c = await import('../clash');
+        expect(c.ratingChange(1000, 1000, true)).toBe(16);
+        expect(c.ratingChange(1000, 1000, false)).toBe(-16);
+        expect(c.ratingChange(1000, 1200, true)).toBeGreaterThan(c.ratingChange(1000, 900, true));
+        expect(c.ratingChange(1600, 900, true)).toBe(5);
+        const won = c.settle(undefined, 'sec', c.opponent('sec', 1000), { won: true, right: 5, rounds: 6, bestCombo: 4 });
+        expect(won.state.arenas.sec).toMatchObject({ wins: 1, losses: 0, streak: 1, bestCombo: 4 });
+        expect(won.state.arenas.sec.rating).toBe(1000 + won.delta);
+        expect(won.state.xp).toBe(100);
+        expect(c.settle(won.state, 'sec', c.opponent('sec', 1000), { won: false, right: 1, rounds: 5, bestCombo: 1 }).state.arenas.sec).toMatchObject(
+            { losses: 1, streak: 0, bestCombo: 4 },
+        );
+    });
+    it('rounds come from the right arena and avoid repeating a skill', async () => {
+        const c = await import('../clash');
+        const used: string[] = [];
+        for (let i = 0; i < 10; i++) {
+            const round = c.pickRound(seeded(i + 1), 'sec', emptyLab(), used);
+            expect(round.skill.startsWith('sec-')).toBe(true);
+            expect(used).not.toContain(round.skill);
+            expect(round.problem.steps[round.at]).toBeDefined();
+            used.push(round.skill);
+        }
+        expect(c.pickRound(seeded(3), 'os', emptyLab(), []).seconds).toBeGreaterThanOrEqual(45);
+    });
+});

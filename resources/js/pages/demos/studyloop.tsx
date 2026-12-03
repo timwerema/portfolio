@@ -1,5 +1,6 @@
 import '@fontsource-variable/plus-jakarta-sans/wght';
 
+import Clash from '@/components/studyloop/clash';
 import Lab from '@/components/studyloop/lab';
 import { emptyLab, type LabState } from '@/lib/oslab';
 import { type Draft, notesToCards, readPdf, readPptx, slidesToCards } from '@/lib/slides';
@@ -70,7 +71,7 @@ type Card = {
 };
 type Course = { id: string; name: string; examName: string; examDate: string; notes: NotesRule; format: Format; cards: Card[] };
 type Store = { courses: Course[]; active: string; lab?: LabState };
-type Mode = 'lab' | 'review' | 'quiz' | 'recall' | 'explain' | 'drill' | 'sheet' | 'index' | 'trouble';
+type Mode = 'lab' | 'clash' | 'review' | 'quiz' | 'recall' | 'explain' | 'drill' | 'sheet' | 'index' | 'trouble';
 
 const KEY = 'studyloop.v1';
 const DAY = 86400000;
@@ -160,8 +161,8 @@ function plan(c: Course) {
     const fmt: Record<Format, Mode[]> = { mc: ['quiz'], short: ['recall'], written: ['explain'], mixed: ['quiz', 'recall', 'explain'] };
     // The practice lab is built for an operating-systems exam, so it leads for that course and trails for others.
     const os = /operating|\bOS\b|4348/i.test(c.name);
-    const recommended = [...new Set([...(os ? ['lab' as Mode] : []), ...base[c.notes], ...fmt[c.format], 'drill' as Mode])];
-    const all: Mode[] = ['review', 'quiz', 'recall', 'explain', 'drill', 'sheet', 'index', 'trouble', 'lab'];
+    const recommended = [...new Set([...(os ? ['lab' as Mode] : []), ...base[c.notes], ...fmt[c.format], 'drill' as Mode, 'clash' as Mode])];
+    const all: Mode[] = ['review', 'quiz', 'recall', 'explain', 'drill', 'sheet', 'index', 'trouble', 'clash', 'lab'];
     const tips: string[] = [];
     if (c.notes === 'closed')
         tips.push('Closed notes: you need to pull answers from memory, not just recognize them. Do Review daily and type answers in Recall.');
@@ -181,6 +182,7 @@ function plan(c: Course) {
 
 const MODE_LABEL: Record<Mode, string> = {
     lab: 'Practice lab',
+    clash: 'Clash',
     review: 'Review',
     quiz: 'Quiz',
     recall: 'Recall',
@@ -1245,6 +1247,12 @@ export default function StudyLoop() {
                                         editCards((cs) => [...cs, ...fresh.map(toCard)]);
                                         return fresh.length;
                                     }}
+                                />
+                            )}
+                            {activeMode === 'clash' && (
+                                <Clash
+                                    lab={store.lab ?? emptyLab()}
+                                    onChange={(fn) => setStore((s) => (s ? { ...s, lab: fn(s.lab ?? emptyLab()) } : s))}
                                 />
                             )}
                             {activeMode === 'review' && <Review cards={course.cards} grade={grade} toggleStar={toggleStar} />}

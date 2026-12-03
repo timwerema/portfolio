@@ -35,7 +35,7 @@ import { type ChangeEvent, type CSSProperties, type FormEvent, type ReactNode, u
  * explanation of that specific mistake. All problems are generated and their answers computed in lib/oslab.ts.
  */
 
-const C = {
+export const C = {
     bg: 'var(--sl-bg)',
     card: 'var(--sl-card)',
     ink: 'var(--sl-ink)',
@@ -52,19 +52,19 @@ const CSS = `@keyframes sl-in{from{opacity:0;transform:translateX(-14px)}to{opac
 .sl-in{animation:sl-in .22s ease-out}
 @media (prefers-reduced-motion: reduce){.sl-in{animation:none}}`;
 
-const btn =
+export const btn =
     'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 font-semibold transition-opacity hover:opacity-90 disabled:opacity-40';
-const solid: CSSProperties = { background: C.brand, color: '#fff' };
-const outline: CSSProperties = { borderColor: C.line, color: C.ink };
-const mono = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+export const solid: CSSProperties = { background: C.brand, color: '#fff' };
+export const outline: CSSProperties = { borderColor: C.line, color: C.ink };
+export const mono = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 const SECONDS_PER_STEP = 25;
 
 const clock = (s: number) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.max(0, s) % 60).padStart(2, '0')}`;
-const localDay = (t: number) => {
+export const localDay = (t: number) => {
     const d = new Date(t);
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
-const fresh = () => seeded((Date.now() ^ Math.floor(Math.random() * 2 ** 31)) >>> 0);
+export const fresh = () => seeded((Date.now() ^ Math.floor(Math.random() * 2 ** 31)) >>> 0);
 
 type Sess = {
     skill: string;
@@ -95,7 +95,7 @@ type Props = {
     onCards?: (cards: PackCard[]) => number;
 };
 
-function Rows({ rows }: { rows?: Row[] }) {
+export function Rows({ rows }: { rows?: Row[] }) {
     if (!rows?.length) return null;
     const tone = (t?: string): CSSProperties =>
         t === 'now'
@@ -133,7 +133,7 @@ function Rows({ rows }: { rows?: Row[] }) {
     );
 }
 
-function Code({ children }: { children: string }) {
+export function Code({ children }: { children: string }) {
     return (
         <pre
             className="mt-3 overflow-x-auto rounded-xl border p-3 text-sm leading-relaxed"
@@ -144,7 +144,7 @@ function Code({ children }: { children: string }) {
     );
 }
 
-function Bar({ value }: { value: number }) {
+export function Bar({ value }: { value: number }) {
     return (
         <span className="block h-2 w-full overflow-hidden rounded-full" style={{ background: C.line }} aria-hidden>
             <span
@@ -156,7 +156,7 @@ function Bar({ value }: { value: number }) {
 }
 
 /** One question: multiple choice buttons or a number box. Calls back with the raw answer. */
-function Ask({
+export function Ask({
     step,
     isCode,
     codeChoices = isCode,
@@ -233,7 +233,7 @@ function Ask({
     );
 }
 
-function Label({ children }: { children: ReactNode }) {
+export function Label({ children }: { children: ReactNode }) {
     return (
         <p className="text-xs font-semibold tracking-wide uppercase" style={{ color: C.soft }}>
             {children}
