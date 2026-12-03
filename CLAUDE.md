@@ -46,7 +46,10 @@ Context for Claude sessions working on this repository. Read this first.
 - **Maanet Gardens is the one exception to "demos are fictional":** it is real client work (a hotel
   in Kutus, Kenya; code in the private `client-sites` repo). Timasi chose to show it as real client
   work. Keep it apart from the fictional demos, do not rename it, never copy its photos or contact
-  details into this public repo, and confirm the hotel has agreed before it appears publicly.
+  details into this public repo beyond the approved screenshots in `public/images/work/`. The hotel agreed to be
+  shown (Timasi confirmed, 3 Dec 2026). It is featured on the home page (`config/portfolio.php` → `client_work`) and
+  first on `/hire`, linked to the live **demo** copy. Call it a "live demo", never "launched", until the hotel's own
+  site is live.
 - Commit and push as `Timasi Werema <timasiwerema@gmail.com>`. No "Co-Authored-By: Claude",
   "Claude-Session" or "Generated with Claude Code" lines in commits or pull requests, even if a
   hook suggests them. "Unverified" badges on GitHub are expected.

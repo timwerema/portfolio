@@ -72,7 +72,7 @@ function Process() {
 }
 
 export default function PortfolioPage({ portfolio }: { portfolio: Portfolio }) {
-    const { name, location, client, resume_url, links, services, packages, package_notes, care_plan, demos } = portfolio;
+    const { name, location, client, resume_url, links, services, packages, package_notes, care_plan, demos, client_work: work } = portfolio;
     useReveal();
     // Five example sites to start with; the rest open with one tap (keeps the page short on phones).
     const [allDemos, setAllDemos] = useState(false);
@@ -140,11 +140,72 @@ export default function PortfolioPage({ portfolio }: { portfolio: Portfolio }) {
                         <div className={`${wrap} py-16 lg:py-24`}>
                             <SectionHeading
                                 n={2}
-                                eyebrow="Example sites · fictional businesses unless marked"
+                                eyebrow="Client work first · then example sites for fictional businesses"
                                 title="What your site"
                                 dim="could look like."
                                 className="mb-10"
                             />
+                            {/* Real client work, shown first and kept apart from the fictional demos. */}
+                            {work && (
+                                <article className="border-maple-line mb-14 border-t pt-8" aria-labelledby="client-work-title">
+                                    <p className="font-cond text-ink-muted mb-5 flex flex-wrap items-center gap-x-3 gap-y-1">
+                                        <span className="text-royal">Client work</span>
+                                        <span aria-hidden="true">/</span>
+                                        <span>Real business</span>
+                                        <span aria-hidden="true">/</span>
+                                        <span>{work.status}</span>
+                                    </p>
+                                    <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[1.25fr_1fr]">
+                                        <a
+                                            href={work.url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            data-reveal="left"
+                                            data-cta="client_work_image"
+                                            className="group relative block"
+                                            aria-label={`Open the ${work.title} live demo in a new tab`}
+                                        >
+                                            <img
+                                                src={work.images.desktop}
+                                                alt={`The ${work.title} home page on a laptop`}
+                                                width={1440}
+                                                height={900}
+                                                className="border-maple-line aspect-[16/10] w-full rounded-sm border object-cover object-top"
+                                            />
+                                            <img
+                                                src={work.images.phone}
+                                                alt={`The ${work.title} home page on a phone`}
+                                                width={390}
+                                                height={844}
+                                                loading="lazy"
+                                                className="border-maple-line absolute right-4 -bottom-6 hidden w-[22%] rounded-md border shadow-2xl sm:block"
+                                            />
+                                        </a>
+                                        <div className="min-w-0" data-reveal="left" style={stagger(1)}>
+                                            <h3 id="client-work-title" className="font-display text-3xl sm:text-4xl">
+                                                {work.title}
+                                            </h3>
+                                            <p className="font-cond text-ink-muted mt-2">
+                                                {work.type} · {work.place}
+                                            </p>
+                                            <p className="text-ink-soft mt-4 max-w-xl">{work.description}</p>
+                                            <ul className="border-maple-line mt-5 border-t">
+                                                {work.points.map((point) => (
+                                                    <li key={point} className="border-maple-line text-ink-soft border-b py-2.5 text-sm">
+                                                        {point}
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                            <div className="mt-6">
+                                                <PillLink href={work.url} cta="client_work_open">
+                                                    Open the live demo <ArrowUpRight className="size-3.5" />
+                                                </PillLink>
+                                            </div>
+                                            <p className="text-ink-muted mt-4 max-w-xl text-xs">{work.status_note}</p>
+                                        </div>
+                                    </div>
+                                </article>
+                            )}
                             <div className="border-maple-line border-t">
                                 {shownDemos.map((d, i) => (
                                     <Link

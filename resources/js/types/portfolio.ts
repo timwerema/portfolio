@@ -69,6 +69,17 @@ export type Portfolio = {
         about: string[];
         about_facts?: [string, string][];
     };
+    client_work?: {
+        title: string;
+        type: string;
+        place: string;
+        description: string;
+        points: string[];
+        url: string;
+        status: string;
+        status_note: string;
+        images: { desktop: string; phone: string };
+    };
     demos: { title: string; type: string; description: string; url: string; package: string; goal?: string; fictional?: boolean }[];
     skills: Record<string, string[]>;
     projects: Project[];

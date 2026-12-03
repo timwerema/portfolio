@@ -316,6 +316,23 @@ return [
     // Set 'on_resume' => false to show a project only on the portfolio.
     'projects' => [
         [
+            'title' => 'Maanet Gardens',
+            'subtitle' => 'Hotel booking website · Client project',
+            'period' => '2026',
+            'description' => 'A booking website for a family-run hotel in Kenya: live availability, reservations and a staff dashboard. A demo copy is live; the hotel\'s own launch follows its domain transfer.',
+            'tags' => ['Laravel', 'React', 'TypeScript', 'Inertia', 'MariaDB', 'M-Pesa API'],
+            'url' => 'https://maanet.timasi.sterango.com',
+            'repo' => null,
+            'image' => null,
+            'on_resume' => false, // the resume chat decides how this appears on the resume
+            'spec' => ['Type' => 'Booking website', 'Built for' => 'A family-run hotel in Kenya', 'Status' => 'Live demo'],
+            'bullets' => [
+                'Server-side pricing and availability, with a per-room-type lock so two guests cannot book the last room at once.',
+                'M-Pesa deposit flow confirmed with the provider before a payment counts; tested against simulated responses so far.',
+                'Two-step staff sign-in, a nonce-based content security policy, and a health bot that switches on a maintenance page by itself.',
+            ],
+        ],
+        [
             'title' => '5G RAN Validation Portal',
             'subtitle' => 'Nokia · Internship project',
             'period' => '2025',
@@ -379,6 +396,29 @@ return [
                 'Created AI-assisted code review and test-generation workflows that surface security, logic, and style issues.',
                 'Documented reusable quality checks and review patterns for developers.',
             ],
+        ],
+    ],
+
+    // Real client work, featured above the demo sites on the home page. The hotel agreed to be shown
+    // (confirmed by Timasi, 3 Dec 2026). The link is the live DEMO copy (sample bookings, no real
+    // payments): do not call the hotel's own site launched until it is.
+    'client_work' => [
+        'title' => 'Maanet Gardens',
+        'type' => 'Hotel website with online booking',
+        'place' => 'Kutus, Kenya',
+        'description' => 'A full website for a family-run garden hotel. Guests check which rooms are free for their dates, see the price, reserve, and can pay a deposit from their phone. The hotel confirms bookings and blocks rooms from its own private dashboard.',
+        'points' => [
+            'Live room availability and prices, worked out on the server',
+            'Reservations with a mobile-money deposit option',
+            'A private dashboard where the hotel confirms, declines and blocks rooms',
+            'A health check that puts up a "back shortly" page by itself if something breaks',
+        ],
+        'url' => 'https://maanet.timasi.sterango.com',
+        'status' => 'Live demo',
+        'status_note' => 'This link is a demo copy with sample bookings. The hotel\'s own site goes live when its domain transfer is finished.',
+        'images' => [
+            'desktop' => '/images/work/maanet-gardens-desktop.jpg',
+            'phone' => '/images/work/maanet-gardens-phone.jpg',
         ],
     ],
 
