@@ -639,3 +639,106 @@ body.workspace main table tbody tr:hover {
         animation: none !important;
     }
 }
+
+/* ------------------------------------------------------------------
+   3D depth (resources/js/components/depth.tsx). CSS transforms only.
+   Without JavaScript or with reduced motion everything rests in a
+   readable pose.
+------------------------------------------------------------------- */
+.tilt {
+    perspective: 1200px;
+}
+.tilt-plane {
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transform-style: preserve-3d;
+    transition: transform 0.3s ease-out;
+    will-change: transform;
+}
+.tilt-lift {
+    transform: translateZ(56px);
+}
+
+.layer-stack {
+    --p: 0.5;
+    display: grid;
+    place-items: center;
+    height: 320px;
+    perspective: 1400px;
+}
+.layer-stage {
+    position: relative;
+    width: min(76%, 330px);
+    aspect-ratio: 4 / 3;
+    transform-style: preserve-3d;
+    transform: rotateX(57deg) rotateZ(calc(-30deg - var(--p) * 12deg));
+}
+.layer-pane {
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--color-rule);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--color-ink) 7%, var(--color-maple-light));
+    box-shadow: -14px 18px 30px -18px rgb(0 0 0 / 0.55);
+    transform: translateZ(calc((var(--i) - 1) * (34px + var(--p) * 60px)));
+    will-change: transform;
+}
+.layer-tab {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 0;
+    color: var(--color-ink-muted);
+    font-size: 10px;
+    white-space: nowrap;
+    opacity: calc(0.45 + var(--p));
+}
+.layer-photo {
+    min-height: 56px;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--color-royal) 55%, transparent), var(--color-rule));
+}
+
+.fly-stage {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100svh;
+    overflow: hidden;
+    padding: 5.5rem 0 1.5rem;
+}
+.fly-tunnel {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    perspective: 900px;
+    perspective-origin: 50% 45%;
+}
+.fly-steps {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+}
+.fly-step {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(88vw, 620px);
+    margin: -7.5rem 0 0 calc(min(88vw, 620px) / -2);
+    will-change: transform, opacity;
+}
+.fly-frame {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(96vw, 900px);
+    height: min(60svh, 460px);
+    margin: calc(min(60svh, 460px) / -2) 0 0 calc(min(96vw, 900px) / -2);
+    border: 1px solid var(--color-maple-line);
+    border-radius: 4px;
+    will-change: transform, opacity;
+}
+.fly-foot {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 1rem;
+}

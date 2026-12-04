@@ -1,4 +1,5 @@
 import ContactForm from '@/components/contact-form';
+import { FlyThrough, LayerStack, Tilt, useMotionOk } from '@/components/depth';
 import { Typewriter, useReveal, useScrollProgress } from '@/components/motion';
 import { Chip, Fig, PillLink, PlayDiagram, SectionHeading, SiteLayout, Spec } from '@/components/site-layout';
 import { type Portfolio } from '@/types/portfolio';
@@ -74,6 +75,7 @@ function Process() {
 export default function PortfolioPage({ portfolio }: { portfolio: Portfolio }) {
     const { name, location, client, resume_url, links, services, packages, package_notes, care_plan, demos, client_work: work } = portfolio;
     useReveal();
+    const fly = useMotionOk();
     // Five example sites to start with; the rest open with one tap (keeps the page short on phones).
     const [allDemos, setAllDemos] = useState(false);
     const shownDemos = allDemos ? demos : demos.slice(0, 5);
@@ -120,6 +122,7 @@ export default function PortfolioPage({ portfolio }: { portfolio: Portfolio }) {
 
                             {/* What working together looks like */}
                             <div className="self-end">
+                                <LayerStack className="mb-8" />
                                 <dl className="font-cond border-maple-line border-t">
                                     {client.facts.map(([k, v]) => (
                                         <div key={k} className="border-maple-line flex justify-between gap-4 border-b py-3">
@@ -165,21 +168,23 @@ export default function PortfolioPage({ portfolio }: { portfolio: Portfolio }) {
                                             className="group relative block"
                                             aria-label={`Open the ${work.title} live demo in a new tab`}
                                         >
-                                            <img
-                                                src={work.images.desktop}
-                                                alt={`The ${work.title} home page on a laptop`}
-                                                width={1440}
-                                                height={900}
-                                                className="border-maple-line aspect-[16/10] w-full rounded-sm border object-cover object-top"
-                                            />
-                                            <img
-                                                src={work.images.phone}
-                                                alt={`The ${work.title} home page on a phone`}
-                                                width={390}
-                                                height={844}
-                                                loading="lazy"
-                                                className="border-maple-line absolute right-4 -bottom-6 hidden w-[22%] rounded-md border shadow-2xl sm:block"
-                                            />
+                                            <Tilt>
+                                                <img
+                                                    src={work.images.desktop}
+                                                    alt={`The ${work.title} home page on a laptop`}
+                                                    width={1440}
+                                                    height={900}
+                                                    className="border-maple-line aspect-[16/10] w-full rounded-sm border object-cover object-top"
+                                                />
+                                                <img
+                                                    src={work.images.phone}
+                                                    alt={`The ${work.title} home page on a phone`}
+                                                    width={390}
+                                                    height={844}
+                                                    loading="lazy"
+                                                    className="tilt-lift border-maple-line absolute right-4 -bottom-6 w-[22%] rounded-md border shadow-2xl"
+                                                />
+                                            </Tilt>
                                         </a>
                                         <div className="min-w-0" data-reveal="left" style={stagger(1)}>
                                             <h3 id="client-work-title" className="font-display text-3xl sm:text-4xl">
@@ -306,18 +311,31 @@ export default function PortfolioPage({ portfolio }: { portfolio: Portfolio }) {
                         </div>
                     </section>
 
-                    {/* Process */}
+                    {/* Process: a short 3D fly-through; a plain list for reduced motion and before JavaScript loads */}
                     <section id="process" className="border-maple-line scroll-mt-16 border-b">
-                        <div className={`${wrap} grid gap-x-16 gap-y-10 py-20 lg:grid-cols-[5fr_7fr] lg:py-28`}>
-                            <div className="lg:sticky lg:top-24 lg:self-start">
-                                <SectionHeading n={4} eyebrow="How I work" title="Simple, honest," dim="and fast." className="mb-4" />
-                                <p className="text-ink-soft mb-8 max-w-md">You see your new homepage before you pay a thing.</p>
-                                <PillLink href="/start" internal>
-                                    Start a project <ArrowUpRight className="size-3.5" />
-                                </PillLink>
+                        {fly ? (
+                            <FlyThrough steps={STEPS} footClassName={wrap}>
+                                <div className={`${wrap} flex flex-wrap items-center justify-between gap-x-10 gap-y-4`}>
+                                    <SectionHeading n={4} eyebrow="How I work" title="Simple, honest," dim="and fast." />
+                                    <div className="hidden sm:block">
+                                        <PillLink href="/start" internal>
+                                            Start a project <ArrowUpRight className="size-3.5" />
+                                        </PillLink>
+                                    </div>
+                                </div>
+                            </FlyThrough>
+                        ) : (
+                            <div className={`${wrap} grid gap-x-16 gap-y-10 py-20 lg:grid-cols-[5fr_7fr] lg:py-28`}>
+                                <div className="lg:sticky lg:top-24 lg:self-start">
+                                    <SectionHeading n={4} eyebrow="How I work" title="Simple, honest," dim="and fast." className="mb-4" />
+                                    <p className="text-ink-soft mb-8 max-w-md">You see your new homepage before you pay a thing.</p>
+                                    <PillLink href="/start" internal>
+                                        Start a project <ArrowUpRight className="size-3.5" />
+                                    </PillLink>
+                                </div>
+                                <Process />
                             </div>
-                            <Process />
-                        </div>
+                        )}
                     </section>
 
                     {/* Packages */}

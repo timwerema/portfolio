@@ -5,6 +5,7 @@ import '@fontsource/cormorant-garamond/600';
 import '@fontsource/cormorant-garamond/700';
 
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
+import Wheel3D from '@/components/wheel-3d';
 import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft, ArrowRight, Check, ChevronDown, CircleCheck, ClipboardList, MapPin, Plus, Search, ShieldCheck, Trash2 } from 'lucide-react';
 import { type FormEvent, useId, useMemo, useState } from 'react';
@@ -115,6 +116,23 @@ const shade = (hex: string, amt: number) => {
 };
 
 type Body = 'coupe' | 'suv' | 'truck';
+
+// Wheel studio: finishes shown on the spinnable 3D wheel (demo prices, like the rest of this page).
+const WHEEL_FINISHES = [
+    { name: 'Brushed Silver', hex: '#b9bcc4' },
+    { name: 'Gloss Black', hex: '#2a2a30' },
+    { name: 'Gunmetal', hex: '#62656f' },
+    { name: 'Satin Bronze', hex: '#94714a' },
+    { name: 'Gold', hex: '#b8892c' },
+];
+const CALIPERS = [
+    { name: 'Gold', hex: '#d4a838' },
+    { name: 'Red', hex: '#c22d2d' },
+    { name: 'Blue', hex: '#2f6fd0' },
+    { name: 'Black', hex: '#1c1c20' },
+];
+const WHEEL_PRICE = 640;
+const CALIPER_PRICE = 380;
 
 /** Side-profile outlines. Wheels sit at the same spots so every body shares the same rig. */
 const SHAPES: Record<
@@ -460,6 +478,9 @@ export default function ClearcoatDemo() {
     const [finish, setFinish] = useState<Finish>('Satin');
     const [coverage, setCoverage] = useState<Coverage>('full');
     const [body, setBody] = useState<Body>('coupe');
+    // wheel studio
+    const [wheelFinish, setWheelFinish] = useState(WHEEL_FINISHES[0]);
+    const [caliper, setCaliper] = useState(CALIPERS[0]);
     // work log
     const [svc, setSvc] = useState('All');
     const [vtype, setVtype] = useState('All');
@@ -478,7 +499,14 @@ export default function ClearcoatDemo() {
     const wrapPrice = Math.round(wrapBase * bodyFactor); // shown in the visualizer for the chosen vehicle
 
     const inQuote = (id: string) => quote.some((q) => q.id === id);
+    const wheelLabel = `Wheels: ${wheelFinish.name}, ${caliper.name} calipers (set of 4)`;
     const toggle = (item: QuoteItem) => setQuote((q) => (q.some((x) => x.id === item.id) ? q.filter((x) => x.id !== item.id) : [...q, item]));
+    const wheelsAdded = quote.some((x) => x.id === 'wheels' && x.label === wheelLabel);
+    const toggleWheels = () => {
+        const item = { id: 'wheels', label: wheelLabel, price: WHEEL_PRICE + CALIPER_PRICE };
+        setQuote((q) => [...q.filter((x) => x.id !== 'wheels'), ...(wheelsAdded ? [] : [item])]);
+        setSent(false);
+    };
     const addWrap = () => {
         const item = {
             id: `wrap-vis-${wrapColour.name}-${finish}-${coverage}`,
@@ -552,6 +580,9 @@ export default function ClearcoatDemo() {
                             </a>
                             <a href="#visualizer" className="hidden py-2 hover:text-white md:inline">
                                 Visualizer
+                            </a>
+                            <a href="#wheels" className="hidden py-2 hover:text-white lg:inline">
+                                Wheels
                             </a>
                             <a href="#work" className="hidden py-2 hover:text-white md:inline">
                                 Work
@@ -819,6 +850,107 @@ export default function ClearcoatDemo() {
                                             Chrome films cost more and take longer to install.
                                         </p>
                                     )}
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Wheel studio: a wheel you can spin, in the finish you pick */}
+                    <section id="wheels" className="scroll-mt-20" style={{ background: C.black }}>
+                        <div className="mx-auto max-w-[1240px] px-5 py-20 sm:px-8">
+                            <p className={eyebrow} style={{ color: C.muted }}>
+                                Wheel studio
+                            </p>
+                            <h2 className="mt-3 text-5xl font-medium sm:text-6xl" style={serif}>
+                                Spin it. Pick a finish.
+                            </h2>
+                            <div className="mt-8 flex flex-wrap items-center gap-x-12 gap-y-8">
+                                <div className="flex min-w-0 flex-[999_1_320px] flex-col items-center">
+                                    <div
+                                        className="rounded-full"
+                                        style={{
+                                            background:
+                                                'radial-gradient(closest-side, rgba(255,255,255,0.10), rgba(255,255,255,0.03) 62%, transparent)',
+                                        }}
+                                    >
+                                        <Wheel3D
+                                            size={320}
+                                            rim={wheelFinish.hex}
+                                            caliper={caliper.hex}
+                                            label={`Wheel in ${wheelFinish.name} with ${caliper.name} calipers. Drag or use the arrow keys to turn it.`}
+                                        />
+                                    </div>
+                                    <p className="mt-2 text-center text-sm" style={{ color: C.muted }} aria-live="polite">
+                                        {wheelFinish.name} wheels · {caliper.name} calipers
+                                    </p>
+                                    <p className="mt-1 text-center text-xs" style={{ color: C.muted }}>
+                                        Drag sideways to turn the wheel
+                                    </p>
+                                </div>
+                                <div className="min-w-0 flex-[1_1_380px] space-y-7">
+                                    <fieldset>
+                                        <legend className="text-xs tracking-[0.25em] uppercase" style={{ color: C.muted }}>
+                                            Wheel finish
+                                        </legend>
+                                        <div className="mt-3 flex flex-wrap gap-2">
+                                            {WHEEL_FINISHES.map((f) => (
+                                                <button
+                                                    key={f.name}
+                                                    type="button"
+                                                    aria-pressed={wheelFinish.name === f.name}
+                                                    onClick={() => setWheelFinish(f)}
+                                                    className={chip(wheelFinish.name === f.name)}
+                                                >
+                                                    <span
+                                                        aria-hidden="true"
+                                                        className="mr-2 inline-block size-3 rounded-full border border-white/30 align-[-1px]"
+                                                        style={{ background: f.hex }}
+                                                    />
+                                                    {f.name}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </fieldset>
+                                    <fieldset>
+                                        <legend className="text-xs tracking-[0.25em] uppercase" style={{ color: C.muted }}>
+                                            Brake calipers
+                                        </legend>
+                                        <div className="mt-3 flex flex-wrap gap-2">
+                                            {CALIPERS.map((c) => (
+                                                <button
+                                                    key={c.name}
+                                                    type="button"
+                                                    aria-pressed={caliper.name === c.name}
+                                                    onClick={() => setCaliper(c)}
+                                                    className={chip(caliper.name === c.name)}
+                                                >
+                                                    <span
+                                                        aria-hidden="true"
+                                                        className="mr-2 inline-block size-3 rounded-full border border-white/30 align-[-1px]"
+                                                        style={{ background: c.hex }}
+                                                    />
+                                                    {c.name}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </fieldset>
+                                    <div className="flex flex-wrap items-center gap-4 border-t pt-5" style={{ borderColor: C.line }}>
+                                        <p>
+                                            <span className="text-sm" style={{ color: C.muted }}>
+                                                Set of four, from
+                                            </span>
+                                            <br />
+                                            <span className="text-4xl font-semibold" style={serif}>
+                                                ${(WHEEL_PRICE + CALIPER_PRICE).toLocaleString()}
+                                            </span>
+                                        </p>
+                                        <button type="button" aria-pressed={wheelsAdded} onClick={toggleWheels} className={btnLight}>
+                                            {wheelsAdded ? 'In quote (tap to remove)' : 'Add to quote'}
+                                        </button>
+                                    </div>
+                                    <p className="text-sm" style={{ color: C.muted }}>
+                                        Wheels come off the car, get refinished in your colour and ceramic coated before they go back on.
+                                    </p>
                                 </div>
                             </div>
                         </div>
